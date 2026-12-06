@@ -10,6 +10,9 @@ import { loadPages, allFiles, attr, decode, DIST, c } from './lib/dist';
 const PLACEHOLDER_HOST = 'brewsterconstruction.example';
 const NOINDEX_ROUTES = new Set(['/thank-you/', '/404/']);
 const allowTodos = String(process.env.ALLOW_TODOS).toLowerCase() === 'true';
+// Same rule as NOINDEX_SITE in src/lib/config.ts: a test copy is noindex on every page.
+const siteHost = (() => { try { return new URL(process.env.PUBLIC_SITE_URL || 'https://' + PLACEHOLDER_HOST).hostname; } catch { return PLACEHOLDER_HOST; } })();
+const testSite = String(process.env.PUBLIC_NOINDEX).toLowerCase() === 'true' || siteHost.endsWith('.netlify.app') || siteHost === PLACEHOLDER_HOST;
 
 const errors: string[] = [];
 const warnings: string[] = [];
@@ -77,8 +80,11 @@ for (const p of pages) {
   // Robots
   const robots = head.match(/<meta[^>]+name="robots"[^>]*>/i)?.[0];
   const noindex = robots ? /noindex/i.test(attr(robots, 'content') ?? '') : false;
-  if (noindex && !isNoindexPage) err(r, 'public page is noindex');
-  if (!noindex && isNoindexPage) err(r, 'should be noindex');
+  if (testSite) { if (!noindex) err(r, 'test site: page must be noindex'); }
+  else {
+    if (noindex && !isNoindexPage) err(r, 'public page is noindex');
+    if (!noindex && isNoindexPage) err(r, 'should be noindex');
+  }
 
   // Lang
   if (!/<html[^>]+lang="en-US"/i.test(p.html)) err(r, 'missing lang="en-US"');
@@ -144,6 +150,8 @@ else {
   }
 }
 if (!existsSync(join(DIST, 'robots.txt'))) errors.push('robots.txt missing');
+else if (testSite && !/^Disallow: \/\s*$/m.test(readFileSync(join(DIST, 'robots.txt'), 'utf8'))) errors.push('test site: robots.txt must block all crawling');
+if (testSite) warnings.push(`TEST SITE (${siteHost}): every page is noindex and robots.txt blocks crawling. Connect the real domain and remove PUBLIC_NOINDEX before launch.`);
 
 if (placeholderDomain && !allowTodos) errors.push(`canonicals use the placeholder domain ${PLACEHOLDER_HOST}. Set PUBLIC_SITE_URL to the real domain.`);
 if (todoIds.size) {

@@ -5,3 +5,13 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+  # ---- TEST SITE settings (client review on the free Netlify address) ----
+  # Remove these three lines at launch, once the real domain is connected and TODO.md is done
+  # (see README → "Going live"). Until then:
+  #  - links, sitemap and share previews use the Netlify address below
+  #  - ALLOW_TODOS hides missing owner details instead of failing the build
+  #  - PUBLIC_NOINDEX keeps every page out of Google (noindex + robots.txt Disallow)
+  PUBLIC_SITE_URL = "https://brewsterconstructionllc.netlify.app"
+  ALLOW_TODOS = "true"
+  PUBLIC_NOINDEX = "true"

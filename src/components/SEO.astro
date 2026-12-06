@@ -1,7 +1,7 @@
 ---
 import { getImage } from 'astro:assets';
 import { business } from '../data/business';
-import { SITE_URL, absUrl } from '../lib/config';
+import { SITE_URL, NOINDEX_SITE, absUrl } from '../lib/config';
 import { findImage, OG_KEY } from '../lib/images';
 import { businessSchema, websiteSchema, graph } from '../lib/schema';
 
@@ -36,7 +36,7 @@ const ld = graph([businessSchema({ logoUrl, imageUrl: realImage }), websiteSchem
 <title>{title}</title>
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical} />
-{noindex ? <meta name="robots" content="noindex, follow" /> : <meta name="robots" content="index, follow, max-image-preview:large" />}
+{noindex || NOINDEX_SITE ? <meta name="robots" content={NOINDEX_SITE ? 'noindex, nofollow' : 'noindex, follow'} /> : <meta name="robots" content="index, follow, max-image-preview:large" />}
 <meta property="og:site_name" content={business.name} />
 <meta property="og:locale" content="en_US" />
 <meta property="og:type" content={ogType} />

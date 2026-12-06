@@ -4,6 +4,8 @@ The production build (`npm run build`) **fails** until every item marked 🔴 is
 
 Run `npm run build` at any time to see the current list of unresolved `<Todo>` ids.
 
+**Right now** the site runs as a test copy on `brewsterconstructionllc.netlify.app` for client review (settings in `netlify.toml`, hidden from Google). The real domain is connected only after the client signs off; then follow README → "Going live".
+
 ---
 
 ## 1. Business facts 🔴 (edit `src/data/business.ts`)

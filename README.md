@@ -46,6 +46,7 @@ Copy `.env.example` to `.env` locally; set the same variables in your host's das
 | `PUBLIC_GBP_REVIEW_URL` / `PUBLIC_GBP_URL` | Google Business Profile review link / profile URL (optional) |
 | `PUBLIC_TURNSTILE_SITE_KEY` | Optional Cloudflare Turnstile on forms |
 | `ALLOW_TODOS` | `true` only for preview builds |
+| `PUBLIC_NOINDEX` | `true` = test site: every page noindex, `robots.txt` blocks all crawling. Also automatic on any `*.netlify.app` address |
 
 ## Deploy
 
@@ -59,6 +60,17 @@ Copy `.env.example` to `.env` locally; set the same variables in your host's das
 1. **Add new site → Import from Git**. `netlify.toml` sets `npm run build` and `dist`.
 2. **Site configuration → Environment variables**: add the variables above.
 3. Netlify reads the same `_headers` and `_redirects` files.
+
+**Current setup: test site for client review.** `netlify.toml` sets `PUBLIC_SITE_URL` to
+`https://brewsterconstructionllc.netlify.app`, `ALLOW_TODOS=true` and `PUBLIC_NOINDEX=true`, so the build passes
+while owner details are pending and Google never indexes the test copy. The SEO audit enforces this: on a test
+site every page must be noindex and `robots.txt` must block crawling.
+
+### Going live (after the client signs off)
+1. Fill in everything 🔴 in [TODO.md](TODO.md) and set `PUBLIC_FORM_ENDPOINT` (and `PUBLIC_CAL_URL` if used).
+2. Connect the real domain in Netlify (**Domain management**).
+3. In `netlify.toml`, delete the three TEST SITE lines; set `PUBLIC_SITE_URL` to the real domain (here or in the Netlify UI).
+4. Run `npm run build` locally: it must pass with no `ALLOW_TODOS`. Push; Netlify redeploys with indexing on.
 
 ### Custom domain and DNS
 1. Add the domain in Cloudflare Pages (**Custom domains**) or Netlify (**Domain management**).
@@ -157,6 +169,7 @@ tests/          Playwright smoke tests
 ## Pre-launch checklist
 - [ ] Everything 🔴 in [TODO.md](TODO.md) resolved; `npm run build` passes without `ALLOW_TODOS`
 - [ ] Real domain connected, `PUBLIC_SITE_URL` set, HTTPS working, www/apex redirect set, HSTS enabled
+- [ ] TEST SITE lines removed from `netlify.toml` (`PUBLIC_NOINDEX`, `ALLOW_TODOS`); live pages show `index, follow`
 - [ ] Google Business Profile set up with identical NAP ([docs/local-seo-checklist.md](docs/local-seo-checklist.md))
 - [ ] GA4 property created, `PUBLIC_GA_ID` set, key events marked
 - [ ] Apps Script deployed; real test submission from a phone lands in the sheet, sends the email, and reaches `/thank-you/`
