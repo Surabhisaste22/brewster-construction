@@ -1,0 +1,24 @@
+---
+import SmartImage from './SmartImage.astro';
+import Icon from './Icon.astro';
+import type { Service } from '../data/services';
+import { projectImageKey } from '../lib/images';
+interface Props { service: Service; headingLevel?: 'h2' | 'h3' }
+const { service: s, headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+---
+<article class="card group relative flex h-full flex-col transition-shadow hover:shadow-xl">
+  <SmartImage src={projectImageKey(s.cover.project, s.cover.file)} alt={s.cover.alt} ratio="3 / 2" role="card" caption={s.navLabel} />
+  <div class="flex flex-1 flex-col p-5">
+    <H class="text-xl text-navy">
+      <a href={`/services/${s.slug}/`} class="no-underline after:absolute after:inset-0 after:content-['']">{s.name}</a>
+    </H>
+    <p class="mt-2 text-[0.95rem] text-stone">{s.benefit}</p>
+    <span class="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-navy" aria-hidden="true">
+      Learn more <Icon name="arrow" class="h-4 w-4 transition-transform group-hover:translate-x-1" />
+    </span>
+  </div>
+</article>
+<style>
+  article:has(a:focus-visible) { outline: 3px solid var(--color-navy); outline-offset: 3px; }
+</style>

@@ -1,0 +1,102 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { business } from '../data/business';
+import { services } from '../data/services';
+
+interface Props { overlay?: boolean }
+const { overlay = false } = Astro.props;
+const path = Astro.url.pathname;
+const nav = [
+  { href: '/projects/', label: 'Projects' },
+  { href: '/service-areas/', label: 'Service Areas' },
+  { href: '/process/', label: 'Process' },
+  { href: '/about/', label: 'About' },
+  { href: '/faq/', label: 'FAQ' },
+];
+const isActive = (href: string) => path.startsWith(href);
+---
+<header
+  id="site-header"
+  class:list={[
+    'on-dark z-50 w-full text-cream transition-colors duration-300',
+    overlay ? 'header-overlay fixed top-0 left-0' : 'sticky top-0 bg-navy shadow-[0_1px_0_rgba(247,242,233,.08)]',
+  ]}
+  data-overlay={overlay ? 'true' : undefined}
+>
+  {overlay && <noscript><style>#site-header{background:#14263A}</style></noscript>}
+  <div class="container-x flex h-16 items-center justify-between gap-3 lg:h-20">
+    <a href="/" class="rounded text-cream no-underline">
+      <Logo />
+    </a>
+
+    <nav aria-label="Primary" class="hidden lg:block">
+      <ul class="flex items-center gap-1 text-[0.95rem] font-medium">
+        <li class="group relative">
+          <a href="/services/" class:list={['inline-flex min-h-11 items-center gap-1 rounded px-3 no-underline hover:text-amber', isActive('/services/') && 'text-amber']} aria-current={isActive('/services/') ? 'page' : undefined}>
+            Services <Icon name="chevron" class="h-4 w-4" />
+          </a>
+          <ul class="invisible absolute top-full left-0 w-64 translate-y-1 rounded-lg bg-white p-2 text-navy opacity-0 shadow-xl transition group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
+            {services.map((s) => (
+              <li><a href={`/services/${s.slug}/`} class="block rounded-md px-3 py-2.5 no-underline hover:bg-cream">{s.name}</a></li>
+            ))}
+            <li class="mt-1 border-t border-navy/10 pt-1"><a href="/services/" class="block rounded-md px-3 py-2.5 font-semibold text-oak-dark no-underline hover:bg-cream">All services</a></li>
+          </ul>
+        </li>
+        {nav.map((n) => (
+          <li><a href={n.href} class:list={['inline-flex min-h-11 items-center rounded px-3 no-underline hover:text-amber', isActive(n.href) && 'text-amber']} aria-current={isActive(n.href) ? 'page' : undefined}>{n.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <a href={business.phoneHref} class="btn-cta min-h-11 px-3 sm:px-4" data-track="click_call" aria-label={`Call Brewster Construction at ${business.phone}`}>
+        <Icon name="phone" class="h-5 w-5" />
+        <span class="hidden sm:inline">{business.phone}</span>
+      </a>
+      <a href="/contact/" class="btn-outline-light hidden min-h-11 px-4 py-2 xl:inline-flex" data-track="click_estimate_cta">Free Estimate</a>
+
+      <details class="mobile-nav lg:hidden" id="mobile-nav">
+        <summary class="inline-flex h-11 w-11 items-center justify-center rounded-md border border-cream/30 list-none" aria-label="Open menu">
+          <Icon name="menu" class="menu-open h-6 w-6" />
+          <Icon name="close" class="menu-close hidden h-6 w-6" />
+        </summary>
+        <div class="fixed inset-x-0 top-16 bottom-0 overflow-y-auto bg-navy px-5 pt-4 pb-28">
+          <nav aria-label="Mobile">
+            <p class="eyebrow mb-2">Services</p>
+            <ul class="mb-6 grid gap-1">
+              {services.map((s) => (
+                <li><a href={`/services/${s.slug}/`} class="flex min-h-12 items-center rounded-md px-3 text-lg no-underline hover:bg-white/5">{s.name}</a></li>
+              ))}
+              <li><a href="/services/" class="flex min-h-12 items-center rounded-md px-3 text-lg font-semibold text-amber no-underline">All services</a></li>
+            </ul>
+            <ul class="grid gap-1 border-t border-cream/15 pt-4">
+              {nav.map((n) => (
+                <li><a href={n.href} class="flex min-h-12 items-center rounded-md px-3 text-lg no-underline hover:bg-white/5">{n.label}</a></li>
+              ))}
+              <li><a href="/reviews/" class="flex min-h-12 items-center rounded-md px-3 text-lg no-underline hover:bg-white/5">Reviews</a></li>
+              <li><a href="/contact/" class="flex min-h-12 items-center rounded-md px-3 text-lg no-underline hover:bg-white/5">Contact</a></li>
+            </ul>
+            <div class="mt-6 grid gap-3">
+              <a href={business.phoneHref} class="btn-cta" data-track="click_call"><Icon name="phone" /> Call {business.phone}</a>
+              <a href="/contact/" class="btn-outline-light" data-track="click_estimate_cta">Get a Free Estimate</a>
+            </div>
+          </nav>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>
+
+<style>
+  .header-overlay {
+    background: linear-gradient(to bottom, rgba(13, 26, 41, 0.65), rgba(13, 26, 41, 0));
+  }
+  .header-overlay.is-solid {
+    background: var(--color-navy);
+    box-shadow: 0 1px 0 rgba(247, 242, 233, 0.08);
+  }
+  .mobile-nav[open] .menu-open { display: none; }
+  .mobile-nav[open] .menu-close { display: block; }
+  .mobile-nav[open] summary { background: rgba(247, 242, 233, 0.1); }
+</style>

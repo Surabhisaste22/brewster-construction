@@ -1,0 +1,22 @@
+---
+/** Uses src/assets/images/logo/logo.svg when the owner supplies it; otherwise a typographic wordmark. */
+const svgs = import.meta.glob<{ default: { src: string; width: number; height: number } }>('/src/assets/images/logo/logo.svg', { eager: true });
+const logo = Object.values(svgs)[0]?.default;
+interface Props { class?: string }
+const { class: cls = '' } = Astro.props;
+---
+{logo ? (
+  <img src={logo.src} width={logo.width} height={logo.height} alt="Brewster Construction" class:list={['h-10 w-auto', cls]} />
+) : (
+  <span class:list={['flex items-center gap-2.5', cls]}>
+    <svg class="h-9 w-9 shrink-0" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+      <rect width="40" height="40" rx="8" fill="#E8A33D" />
+      <path d="M8 20 20 10l12 10M12 17.5V30h16V17.5" fill="none" stroke="#14263A" stroke-width="2.6" stroke-linejoin="round" />
+      <path d="M17 30v-6.5h6V30" fill="none" stroke="#14263A" stroke-width="2.6" stroke-linejoin="round" />
+    </svg>
+    <span class="flex flex-col leading-none">
+      <span class="font-display text-[1.3rem] font-semibold tracking-tight">Brewster</span><span class="sr-only"> </span>
+      <span class="mt-0.5 text-[0.62rem] font-semibold uppercase tracking-[0.28em] opacity-80">Construction</span>
+    </span>
+  </span>
+)}

@@ -1,0 +1,128 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import FAQList from '../../components/FAQList.astro';
+import EstimateForm from '../../components/EstimateForm.astro';
+import ProcessSteps from '../../components/ProcessSteps.astro';
+import Icon from '../../components/Icon.astro';
+import { areas, areaBySlug, type Area } from '../../data/areas';
+import { projects } from '../../data/projects';
+import { services } from '../../data/services';
+import { business } from '../../data/business';
+import { areaFaqs } from '../../data/faqs';
+import { faqSchema, serviceSchema } from '../../lib/schema';
+
+export const getStaticPaths = (() => areas.map((a) => ({ params: { slug: a.slug }, props: { area: a } }))) satisfies GetStaticPaths;
+interface Props { area: Area }
+const { area: a } = Astro.props;
+
+const inTown = projects.filter((p) => p.town === a.name);
+const nearbyProjects = inTown.length
+  ? []
+  : a.projectTowns.flatMap((t) => projects.filter((p) => p.town === t && p.status === 'completed')).slice(0, 3);
+const shownProjects = (inTown.length ? inTown : nearbyProjects).slice(0, 3);
+const nearbyTownNames = [...new Set(nearbyProjects.map((p) => p.town))];
+const focus = a.focusServices.map((slug) => services.find((s) => s.slug === slug)!).filter(Boolean);
+const otherServices = services.filter((s) => !a.focusServices.includes(s.slug));
+const neighbors = a.nearby.map((slug) => areaBySlug(slug)!).filter(Boolean);
+const faqItems = areaFaqs(a);
+const h1 = `Custom Home Builder & Remodeling Contractor in ${a.name}, NC`;
+const kw = a.primaryKeyword.split(' ').map((w) => (w === 'nc' ? 'NC' : /^[a-z]/.test(w) ? w[0].toUpperCase() + w.slice(1) : w)).join(' ');
+const title = [`${kw} | Brewster`, `${kw} | Brewster Construction`, `Builder in ${a.name}, NC | Brewster`].find((t) => t.length <= 60)!;
+const description = `Custom homes, additions, renovations and decks in ${a.name}, NC and ${a.county} County. ${a.isHome ? 'Our home base. ' : ''}Call ${business.phone} or get a free estimate.`;
+const listFmt = new Intl.ListFormat('en-US', { style: 'long', type: 'conjunction' });
+---
+<BaseLayout
+  title={title}
+  description={description}
+  crumbs={[{ name: 'Service Areas', href: '/service-areas/' }, { name: `${a.name}, NC`, href: `/service-areas/${a.slug}/` }]}
+  jsonLd={[
+    faqSchema(faqItems),
+    serviceSchema({ name: `Home building and remodeling in ${a.name}, NC`, description, path: `/service-areas/${a.slug}/`, areaNames: [a.name] }),
+  ]}
+  hasEstimate
+  cta={{ heading: `Planning a project in ${a.name}?`, text: `Get a free estimate from a builder based right here in ${a.isHome ? a.name : 'Pinnacle'}. No obligation.` }}
+>
+  <PageHero eyebrow={`${a.name}, NC · ${a.county} County`} title={h1} lede={a.intro[0]} />
+
+  <div class="container-x grid gap-12 py-14 md:py-20 lg:grid-cols-12">
+    <article class="lg:col-span-7">
+      <div class="prose-b">
+        {a.intro.slice(1).map((p) => <p>{p}</p>)}
+        {a.countyNote && <p class="text-sm text-stone">{a.countyNote}</p>}
+
+        <h2>What {a.name} homeowners ask us to build</h2>
+        <p>{a.focusText}</p>
+      </div>
+
+      <ul class="mt-6 grid gap-4">
+        {focus.map((s) => (
+          <li class="rounded-xl border border-navy/10 bg-white p-5">
+            <h3 class="text-xl text-navy"><a href={`/services/${s.slug}/`} class="no-underline hover:underline">{s.name} in {a.name}</a></h3>
+            <p class="mt-1.5 text-stone">{s.benefit}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-4 text-[0.95rem] text-stone">
+        We also offer {listFmt.format(otherServices.map((s) => s.name.toLowerCase()))} in {a.name}:
+        {otherServices.map((s, i) => <>{i > 0 && ' · '}<a href={`/services/${s.slug}/`} class="link">{s.navLabel}</a></>)}
+      </p>
+
+      <div class="prose-b mt-10">
+        <h2>Built the same way, every time</h2>
+        <p>Every new home we build in {a.name} includes the standards we never treat as upgrades: 2×6 exterior walls for a deeper, better-insulated wall; sound insulation where it matters most; and an insulated garage. On renovations and additions, we bring the same attention to craftsmanship, with details like oak cabinetry and custom millwork, custom tile work and tongue-and-groove ceilings.</p>
+        <h2>Permits in {a.county} County</h2>
+        <p>Most new homes, additions, garage conversions and decks in {a.name} need a building permit and inspections. Depending on where your property sits, that goes through {a.county} County or your town’s inspections office. We help you through it as part of the project. Check with {a.county} County permitting for current requirements and fees.</p>
+      </div>
+    </article>
+
+    <aside class="lg:col-span-5">
+      <div class="lg:sticky lg:top-28">
+        <EstimateForm variant="quick" town={a.name} heading={`Free estimate in ${a.name}`} />
+      </div>
+    </aside>
+  </div>
+
+  {shownProjects.length > 0 && (
+    <section class="bg-white py-16" aria-labelledby="area-projects">
+      <div class="container-x">
+        <h2 id="area-projects" class="text-3xl text-navy md:text-4xl">Projects near {a.name}</h2>
+        {!inTown.length && (
+          <p class="mt-3 max-w-2xl text-stone">We serve {a.name} and have recently built in {listFmt.format(nearbyTownNames)}. Here is some of that work.</p>
+        )}
+        <ul class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {shownProjects.map((p) => <li><ProjectCard project={p} /></li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="py-16" aria-labelledby="area-process">
+    <div class="container-x">
+      <h2 id="area-process" class="text-3xl text-navy md:text-4xl">How a project in {a.name} works</h2>
+      <div class="mt-8"><ProcessSteps /></div>
+    </div>
+  </section>
+
+  <section class="bg-cream-200/50 py-16" aria-labelledby="area-faq">
+    <div class="container-x grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <h2 id="area-faq" class="text-3xl text-navy md:text-4xl">{a.name} FAQs</h2>
+        <p class="mt-4"><a href="/faq/" class="link">More questions and answers</a></p>
+      </div>
+      <div class="lg:col-span-8"><FAQList items={faqItems} /></div>
+    </div>
+  </section>
+
+  <section class="py-14" aria-labelledby="area-nearby">
+    <div class="container-x">
+      <h2 id="area-nearby" class="text-2xl text-navy md:text-3xl">Nearby towns we serve</h2>
+      <ul class="mt-5 flex flex-wrap gap-2">
+        {neighbors.map((n) => <li><a href={`/service-areas/${n.slug}/`} class="chip">Builder in {n.name}, NC <Icon name="arrow" class="ml-1 h-4 w-4" /></a></li>)}
+        <li><a href="/service-areas/" class="chip">All service areas</a></li>
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

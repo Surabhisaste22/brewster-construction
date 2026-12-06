@@ -1,0 +1,27 @@
+---
+/**
+ * Owner placeholder. NEVER ships silently.
+ *  - dev: visible dashed badge
+ *  - production build: emits a data-todo marker; scripts/seo-audit.ts fails the build
+ *  - production with ALLOW_TODOS=true: renders `fallback` (or nothing if hideWhenAllowed)
+ * Every id must be listed in TODO.md.
+ */
+import { ALLOW_TODOS, IS_DEV } from '../lib/config';
+
+interface Props {
+  id: string;
+  label: string;
+  fallback?: string;
+  hideWhenAllowed?: boolean;
+  class?: string;
+}
+const { id, label, fallback, hideWhenAllowed = false, class: cls = '' } = Astro.props;
+const allowed = !IS_DEV && ALLOW_TODOS;
+---
+{allowed ? (
+  hideWhenAllowed ? null : fallback ? <span data-todo-allowed={id} class={cls}>{fallback}</span> : <span data-todo-allowed={id} hidden></span>
+) : (
+  <span class:list={['todo-badge', cls]} data-todo={id} title={`TODO (${id}): ${label}`}>
+    <span aria-hidden="true">⚠</span> TODO: {label}
+  </span>
+)}

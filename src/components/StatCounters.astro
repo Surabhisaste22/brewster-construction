@@ -1,0 +1,30 @@
+---
+import { buildStats, buildStatsProject } from '../data/stats';
+interface Props { limit?: number; heading?: string; }
+const { limit = 12, heading = 'One custom home, by the numbers.' } = Astro.props;
+const fmt = new Intl.NumberFormat('en-US');
+const stats = buildStats.slice(0, limit);
+---
+<section class="on-dark bg-navy py-16 text-cream md:py-24" aria-labelledby="stats-heading">
+  <div class="container-x">
+    <div class="max-w-2xl">
+      <p class="eyebrow">Behind the build · Pinnacle custom estate</p>
+      <h2 id="stats-heading" class="mt-3 text-4xl text-cream md:text-5xl">{heading}</h2>
+      <p class="mt-4 text-lg text-cream/80">5,894 square feet conditioned, 6,845 under roof. Here is some of what went into it.</p>
+    </div>
+    <dl class="mt-12 grid grid-cols-2 gap-x-6 gap-y-10 border-t border-cream/15 pt-10 sm:grid-cols-3 lg:grid-cols-4">
+      {stats.map((s) => (
+        <div class="reveal">
+          <dt class="order-2 mt-1 text-sm text-cream/75">{s.label}</dt>
+          <dd class="font-display text-5xl leading-none font-semibold text-amber tabular md:text-6xl">
+            <span data-count={s.value} style={`display:inline-block;min-width:${fmt.format(s.value).length}ch`}>{fmt.format(s.value)}</span>{s.suffix}
+          </dd>
+        </div>
+      ))}
+    </dl>
+    <p class="mt-10"><a href={`/projects/${buildStatsProject}/`} class="link">See the Pinnacle custom estate</a></p>
+  </div>
+</section>
+<style>
+  dl > div { display: flex; flex-direction: column-reverse; }
+</style>

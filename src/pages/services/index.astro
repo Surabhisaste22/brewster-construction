@@ -1,0 +1,58 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import ServiceCard from '../../components/ServiceCard.astro';
+import WallsSection from '../../components/WallsSection.astro';
+import AreaChips from '../../components/AreaChips.astro';
+import EstimateForm from '../../components/EstimateForm.astro';
+import { services } from '../../data/services';
+import { business } from '../../data/business';
+import { serviceSchema } from '../../lib/schema';
+---
+<BaseLayout
+  title="Home Building & Remodeling Services | Brewster Construction"
+  description="New homes, additions, renovations, garage conversions, decks and porches across Surry, Stokes, Forsyth and Yadkin counties, NC. Free estimates."
+  crumbs={[{ name: 'Services', href: '/services/' }]}
+  jsonLd={services.map((s) => serviceSchema({ name: s.name, description: s.seoDescription, path: `/services/${s.slug}/` }))}
+  hasEstimate
+>
+  <PageHero
+    eyebrow="Services"
+    title="Home Building & Remodeling Services in Northwest NC"
+    lede="Brewster Construction is a residential general contractor based in Pinnacle, NC. We build new custom homes and help homeowners add space, update what they have and get more out of the outdoors."
+  />
+
+  <section class="py-16 md:py-20" aria-labelledby="svc-list">
+    <div class="container-x">
+      <h2 id="svc-list" class="text-3xl text-navy md:text-4xl">What we build</h2>
+      <ul class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {services.map((s) => <li><ServiceCard service={s} /></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="bg-white py-16" aria-labelledby="svc-details">
+    <div class="container-x grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <h2 id="svc-details" class="text-3xl text-navy md:text-4xl">One builder from first sketch to final walkthrough</h2>
+        <div class="prose-b mt-6">
+          <p>Whether you are building a new home on family land or adding a covered deck to the one you have, the work follows the same pattern: a site visit, a clear written scope, permits, a build coordinated by one team, and a walkthrough together at the end.</p>
+          <p>Our specialties are <a href="/services/new-home-construction/">new home construction</a>, <a href="/services/home-additions/">home additions</a> and <a href="/services/renovations/">renovations</a>. We also take on <a href="/services/garage-conversions/">garage conversions</a> that turn unused space into living space, and <a href="/services/decks-porches/">decks, covered porches and outdoor living</a>.</p>
+          <p>Craftsmanship details you will see in our work include {business.details.join(', ').toLowerCase()}.</p>
+        </div>
+      </div>
+      <div class="lg:col-span-5">
+        <h2 class="text-2xl text-navy">Areas we serve</h2>
+        <div class="mt-4"><AreaChips /></div>
+      </div>
+    </div>
+  </section>
+
+  <WallsSection />
+
+  <section class="bg-cream-200/50 py-16" aria-label="Request an estimate">
+    <div class="container-x max-w-3xl">
+      <EstimateForm variant="quick" heading="Get a free estimate" />
+    </div>
+  </section>
+</BaseLayout>

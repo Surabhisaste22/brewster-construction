@@ -1,0 +1,21 @@
+---
+import Icon from './Icon.astro';
+import { business } from '../data/business';
+interface Props { hasEstimate?: boolean }
+const { hasEstimate = false } = Astro.props;
+---
+<div
+  id="sticky-cta"
+  class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-2 border-t border-navy/10 bg-white px-3 pt-1.5 shadow-[0_-4px_16px_rgba(20,38,58,.12)] transition-transform duration-200 md:hidden"
+  style="padding-bottom: calc(6px + env(safe-area-inset-bottom)); height: calc(56px + env(safe-area-inset-bottom));"
+>
+  <a href={business.phoneHref} class="btn-outline-dark min-h-11 py-0 text-[0.95rem]" data-track="click_call" aria-label={`Call Now: Brewster Construction, ${business.phone}`}>
+    <Icon name="phone" class="h-5 w-5" /> Call Now
+  </a>
+  <a href={hasEstimate ? '#estimate' : '/contact/'} class="btn-cta min-h-11 py-0 text-[0.95rem]" data-track="click_estimate_cta">
+    Free Estimate
+  </a>
+</div>
+<style>
+  #sticky-cta.is-hidden { transform: translateY(110%); }
+</style>

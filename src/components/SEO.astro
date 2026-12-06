@@ -1,0 +1,55 @@
+---
+import { getImage } from 'astro:assets';
+import { business } from '../data/business';
+import { SITE_URL, absUrl } from '../lib/config';
+import { findImage, OG_KEY } from '../lib/images';
+import { businessSchema, websiteSchema, graph } from '../lib/schema';
+
+interface Props {
+  title: string;
+  description: string;
+  path?: string;
+  noindex?: boolean;
+  ogImageKey?: string;
+  ogType?: string;
+  jsonLd?: (Record<string, unknown> | null | undefined)[];
+}
+const { title, description, noindex = false, ogImageKey, ogType = 'website', jsonLd = [] } = Astro.props;
+const path = Astro.props.path ?? Astro.url.pathname;
+const canonical = absUrl(path);
+
+// OG image: specific real photo → og-default.jpg → static branded fallback in /public
+let ogUrl = absUrl('/og/brewster-default.png');
+let ogW = 1200;
+let ogH = 630;
+const ogSrc = (ogImageKey && findImage(ogImageKey)) || findImage(OG_KEY);
+if (ogSrc) {
+  const img = await getImage({ src: ogSrc, width: 1200, height: 630, format: 'jpg', fit: 'cover' });
+  ogUrl = absUrl(img.src);
+}
+const logo = findImage('logo/logo.png') || findImage('logo/logo.jpg');
+const logoUrl = logo ? absUrl((await getImage({ src: logo, width: 512, format: 'png' })).src) : undefined;
+const realImage = ogSrc ? ogUrl : undefined;
+
+const ld = graph([businessSchema({ logoUrl, imageUrl: realImage }), websiteSchema(), ...jsonLd]);
+---
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+{noindex ? <meta name="robots" content="noindex, follow" /> : <meta name="robots" content="index, follow, max-image-preview:large" />}
+<meta property="og:site_name" content={business.name} />
+<meta property="og:locale" content="en_US" />
+<meta property="og:type" content={ogType} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogUrl} />
+<meta property="og:image:width" content={String(ogW)} />
+<meta property="og:image:height" content={String(ogH)} />
+<meta property="og:image:alt" content={`${business.name}, custom home builder in ${business.locality}, NC`} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogUrl} />
+<script type="application/ld+json" set:html={JSON.stringify(ld)} />
+<link rel="sitemap" href={`${SITE_URL}/sitemap-index.xml`} />

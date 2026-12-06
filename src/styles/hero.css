@@ -1,0 +1,190 @@
+/* Home hero. CSS-only motion; everything below degrades to a complete static hero
+   with reduced motion, in print and without JS. */
+
+.hero {
+  --hero-x: max(1.25rem, calc((100vw - 80rem) / 2 + 2rem));
+  min-height: 86svh;
+  touch-action: pan-y;
+}
+@media (min-width: 1024px) {
+  .hero { min-height: min(88svh, 820px); }
+}
+
+/* ---------- Overlays (contrast never depends on the photo) ---------- */
+.hero-overlay {
+  background: linear-gradient(0deg, rgba(20,38,58,.95) 0%, rgba(20,38,58,.75) 55%, rgba(20,38,58,.25) 100%);
+}
+@media (min-width: 1024px) {
+  .hero-overlay {
+    background: linear-gradient(90deg, rgba(20,38,58,.94) 0%, rgba(20,38,58,.70) 42%, rgba(20,38,58,.18) 100%);
+  }
+}
+/* Mobile/tablet text scrim: follows the text block, so the text always sits on ≥ .9 navy
+   while the photo above it stays visible. (Spec gradient alone falls to ~.6 at the H1.) */
+@media (max-width: 1023.98px) {
+  .hero-body { position: relative; }
+  .hero-body::before {
+    content: "";
+    position: absolute;
+    inset: -5rem 0 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(20,38,58,0) 0, rgba(20,38,58,.9) 5rem, rgba(20,38,58,.94) 100%);
+  }
+}
+/* Desktop: all text stays left of ~45% of the width, where the spec overlay is ≥ .66 navy:
+   ≥ 4.5:1 for cream text even over a pure white photo (measured in tests/hero.spec.ts). */
+@media (min-width: 1024px) {
+  .hero-copy { max-width: calc(44vw - var(--hero-x)); }
+  .hero-h1 { max-width: calc(45vw - var(--hero-x)); }
+}
+
+/* ---------- Mode A: photo slides ---------- */
+.hero-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity .7s ease;
+}
+.hero-slide.is-active { opacity: 1; }
+.hero-slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--fpm, 50% 50%);
+  transform-origin: var(--fpm, 50% 50%);
+}
+@media (min-width: 768px) {
+  .hero-slide img { object-position: var(--fp, 50% 50%); transform-origin: var(--fp, 50% 50%); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-slide.is-active img,
+  .hero-slide.is-leaving img {
+    animation: hero-kb 7.2s ease-out both paused;
+  }
+  [data-playing] .hero-slide.is-active img,
+  [data-playing] .hero-slide.is-leaving img {
+    animation-play-state: running;
+    will-change: transform;
+  }
+}
+@keyframes hero-kb {
+  from { transform: scale(1); }
+  to { transform: scale(1.06) translate3d(-1%, -.8%, 0); }
+}
+/* Buttons do nothing without JS, so they only appear once the island is running */
+.hero:not([data-ready]) .hero-btns { display: none; }
+.hero-pause [data-i="play"], .hero-pause[aria-pressed="true"] [data-i="pause"] { display: none; }
+.hero-pause[aria-pressed="true"] [data-i="play"] { display: block; }
+.hero-dot::before {
+  content: "";
+  width: .5rem;
+  height: .5rem;
+  border-radius: 999px;
+  background: rgba(247,242,233,.55);
+  transition: width .3s var(--ease-out-soft), background-color .3s;
+}
+.hero-dot[aria-current="true"]::before { width: 1.5rem; background: var(--color-amber); }
+.hero-dot:hover::before { background: var(--color-cream); }
+.hero-dot[aria-current="true"]:hover::before { background: var(--color-amber); }
+
+/* Desktop glass card */
+@media (min-width: 1024px) {
+  .hero-controls {
+    position: absolute;
+    right: 2rem;
+    bottom: 2rem;
+    width: 19rem;
+    padding: 1rem 1rem .5rem 1.25rem;
+    border: 1px solid rgba(247,242,233,.16);
+    border-radius: 1rem;
+    background: rgba(20,38,58,.72);
+    -webkit-backdrop-filter: blur(12px) saturate(1.2);
+    backdrop-filter: blur(12px) saturate(1.2);
+    box-shadow: 0 20px 40px -20px rgba(0,0,0,.5);
+  }
+}
+
+/* ---------- Mode B: blueprint illustration ---------- */
+.hero[data-mode="art"] {
+  background-color: var(--color-navy);
+  background-image:
+    radial-gradient(120% 90% at 75% 40%, rgba(42,74,107,.55) 0%, rgba(20,38,58,0) 60%),
+    repeating-linear-gradient(0deg, rgba(247,242,233,.05) 0 1px, transparent 1px 24px),
+    repeating-linear-gradient(90deg, rgba(247,242,233,.05) 0 1px, transparent 1px 24px),
+    repeating-linear-gradient(0deg, rgba(247,242,233,.05) 0 1px, transparent 1px 120px),
+    repeating-linear-gradient(90deg, rgba(247,242,233,.05) 0 1px, transparent 1px 120px);
+}
+/* Mobile/tablet: the drawing fills the space above the text (in flow), so it is never under the text. */
+.hero-art {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 9.5rem;
+  margin: .75rem 1rem 1rem;
+}
+.hero-art svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.hero[data-mode="art"] .hero-body::before { inset: -1rem 0 0; }
+.hero[data-mode="art"] .hero-overlay { display: none; }
+@media (min-width: 1024px) {
+  .hero-art { position: absolute; inset: 9% 3% 13% max(52%, 37rem); margin: 0; }
+  .hero[data-mode="art"] .hero-overlay { display: block; opacity: .7; }
+}
+.bp { fill: none; stroke: rgba(247,242,233,.8); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.bp-oak { stroke: var(--color-oak); stroke-width: 1.1; }
+.bp-amb { stroke: var(--color-amber); stroke-width: 1.1; }
+.bp-txt { fill: var(--color-amber); font: 600 12px/1 var(--font-sans); letter-spacing: .14em; }
+.bp-dot { fill: var(--color-amber); }
+.bp-glow { fill: var(--color-amber); opacity: .6; }
+.bp-ground { vector-effect: non-scaling-stroke; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .bp {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: bp-draw 1.1s cubic-bezier(.45,0,.2,1) var(--d, 0s) forwards;
+  }
+  .bp-txt, .bp-dot { opacity: 0; animation: bp-fade .6s ease var(--d, 4.3s) forwards; }
+  .bp-glow { opacity: 0; animation: bp-fade .8s ease 4.6s forwards, bp-glow 4s ease-in-out 5.4s infinite alternate; }
+}
+@keyframes bp-draw { to { stroke-dashoffset: 0; } }
+@keyframes bp-fade { to { opacity: 1; } }
+@keyframes bp-glow { from { opacity: .45; } to { opacity: .85; } }
+
+/* Desktop parallax with a scroll timeline: no JS, no scroll listeners */
+@supports (animation-timeline: scroll()) {
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    .hero-art {
+      animation: hero-par linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+  }
+}
+@keyframes hero-par { to { transform: translate3d(0, 64px, 0); } }
+
+/* ---------- Entry: staggered fade-up. H1 never starts transparent. ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-in { animation: hero-up .45s var(--ease-out-soft) calc(var(--i, 0) * 70ms) both; }
+  .hero-h1.hero-in { animation-name: hero-up-h1; }
+  .hero-shine { position: relative; overflow: hidden; isolation: isolate; }
+  .hero-shine::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%);
+    transform: translateX(-120%);
+    animation: hero-shine 1s ease-out 1.2s 1 forwards;
+    pointer-events: none;
+  }
+}
+@keyframes hero-up { from { opacity: .35; transform: translate3d(0, 14px, 0); } }
+@keyframes hero-up-h1 { from { transform: translate3d(0, 10px, 0); } }
+@keyframes hero-shine { to { transform: translateX(120%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero *, .hero *::before, .hero *::after { animation: none !important; transition: none !important; }
+}
+@media print {
+  .hero-art, .hero-btns, .hero-cue, .hero-dev { display: none !important; }
+}

@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import ReviewsBlock from '../components/ReviewsBlock.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import Icon from '../components/Icon.astro';
+import { reviews } from '../data/reviews';
+import { projects } from '../data/projects';
+import { GBP_REVIEW_URL } from '../lib/config';
+const featured = projects.filter((p) => p.featured).slice(0, 3);
+---
+<BaseLayout
+  title="Reviews | Brewster Construction, Pinnacle NC"
+  description="Reviews from Brewster Construction clients in Surry, Stokes, Forsyth and Yadkin counties, NC. Past client? Leave a review. Free estimates."
+  crumbs={[{ name: 'Reviews', href: '/reviews/' }]}
+>
+  <PageHero eyebrow="Reviews" title="What Our Clients Say" estimateHref="/contact/" ctas={false}>
+    {reviews.length === 0 && (
+      <p class="mt-5 max-w-2xl text-lg text-cream/85">We are a growing local builder and our first reviews are on the way. In the meantime, the best evidence of our work is the work itself.</p>
+    )}
+  </PageHero>
+
+  <section class="py-14 md:py-20">
+    <div class="container-x">
+      {reviews.length > 0 ? (
+        <ReviewsBlock limit={100} />
+      ) : (
+        <div class="grid gap-10 lg:grid-cols-12">
+          <div class="lg:col-span-5">
+            <h2 class="text-3xl text-navy md:text-4xl">See the work first</h2>
+            <p class="mt-4 text-lg text-stone">Browse real projects from Pinnacle, Mount Airy, Pilot Mountain and Ararat, including the numbers behind a 5,894 square foot custom estate.</p>
+            <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+              <a href="/projects/" class="btn-outline-dark">View Our Work <Icon name="arrow" /></a>
+              <a href="/contact/" class="btn-cta" data-track="click_estimate_cta">Get a Free Estimate</a>
+            </div>
+          </div>
+          <ul class="grid gap-6 sm:grid-cols-2 lg:col-span-7">
+            {featured.slice(0, 2).map((p) => <li><ProjectCard project={p} /></li>)}
+          </ul>
+        </div>
+      )}
+
+      {GBP_REVIEW_URL && (
+        <div class="mt-14 rounded-xl border border-navy/10 bg-white p-6 text-center md:p-10">
+          <h2 class="text-2xl text-navy md:text-3xl">Past client? Leave a review</h2>
+          <p class="mx-auto mt-3 max-w-xl text-stone">If we built or renovated for you, a short Google review helps other homeowners in your area find a builder they can trust.</p>
+          <a href={GBP_REVIEW_URL} target="_blank" rel="noopener noreferrer" class="btn-cta mt-6">Leave a Google review <Icon name="arrow" /></a>
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,95 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import ProcessSteps from '../components/ProcessSteps.astro';
+import Icon from '../components/Icon.astro';
+import Todo from '../components/Todo.astro';
+import EstimateForm from '../components/EstimateForm.astro';
+import { business } from '../data/business';
+import { steps } from '../data/process';
+import { absUrl } from '../lib/config';
+
+const prepare = [
+  'Photos of your lot or the part of the house you want to change',
+  'Any plans, sketches or inspiration photos you have saved',
+  'A rough idea of your budget range, even if it is just a starting point',
+  'Your ideal timing, and any dates that matter (a new baby, a lease ending, a family visit)',
+  'Survey, plat or property line information if you have it',
+  'Questions. Write them down. There are no silly ones.',
+];
+const howTo = {
+  '@type': 'HowTo',
+  name: 'How Brewster Construction builds your home or project',
+  step: steps.map((s) => ({ '@type': 'HowToStep', position: s.n, name: s.title, text: s.detail, url: absUrl(`/process/#step-${s.n}`) })),
+};
+---
+<BaseLayout
+  title="Our Building Process & Standards | Brewster Construction"
+  description="Five clear steps from site visit to walkthrough, plus 2×6 walls, sound insulation and insulated garages as standard. See how we build. Free estimates."
+  crumbs={[{ name: 'Process', href: '/process/' }]}
+  jsonLd={[howTo]}
+  hasEstimate
+>
+  <PageHero
+    eyebrow="How we build"
+    title="A Clear Building Process, From First Call to Final Walkthrough"
+    lede="Most homeowners’ worries come down to three things: budgets that shift, timelines nobody explains, and builders who stop returning calls. Our process is built to take those off the table."
+  />
+
+  <section class="py-14 md:py-20" aria-labelledby="steps-heading">
+    <div class="container-x">
+      <h2 id="steps-heading" class="text-3xl text-navy md:text-4xl">The five steps</h2>
+      <div class="mt-8"><ProcessSteps detailed headingLevel="h3" /></div>
+      <p class="mt-6"><Todo id="process-confirm" label="Owner: confirm the 5 process steps match how you work" hideWhenAllowed /></p>
+    </div>
+  </section>
+
+  <section id="behind-the-walls" class="scroll-mt-24 bg-white py-14 md:py-20" aria-labelledby="walls-deep">
+    <div class="container-x grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <p class="eyebrow">Standard, not upgrades</p>
+        <h2 id="walls-deep" class="mt-3 text-3xl text-navy md:text-4xl">What’s behind the walls, and why it matters</h2>
+        <p class="mt-4 text-lg text-stone">You will never see most of what makes a house comfortable. That is exactly why we do not leave it to an upgrade list.</p>
+      </div>
+      <div class="prose-b lg:col-span-7">
+        <h3>2×6 exterior walls</h3>
+        <p>Most houses are framed with 2×4 exterior walls, which leave about 3½ inches of space for insulation. We frame exterior walls with 2×6 lumber, which leaves about 5½ inches. That extra depth holds more insulation, which generally helps a home hold its temperature through hot Piedmont summers and cold snaps in winter. It can make the house feel more even from room to room and take some load off your heating and cooling system. Deeper walls also give plumbing and wiring more room.</p>
+        <h3>Sound insulation where it matters most</h3>
+        <p>Open floor plans are great until someone is on a call while someone else is watching TV. We add sound insulation in the walls where quiet matters most, so bedrooms, bathrooms and shared spaces feel more private.</p>
+        <h3>Insulated garages</h3>
+        <p>An uninsulated garage is a big, cold (or hot) box sitting right next to your living space. We insulate garages as standard, so the rooms beside them stay more comfortable and the garage itself is more usable as a workshop, gym or storage space.</p>
+        <h3>The details you do see</h3>
+        <p>On top of those standards, our homes include craftsmanship you notice every day: {business.details.join(', ').toLowerCase()}.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-14 md:py-20" aria-labelledby="comms-heading">
+    <div class="container-x grid gap-10 md:grid-cols-2">
+      <div>
+        <h2 id="comms-heading" class="text-3xl text-navy md:text-4xl">How communication works</h2>
+        <div class="prose-b mt-5">
+          {business.communicationMethod
+            ? <p>{business.communicationMethod}</p>
+            : <p>You should always know what is happening on your project and what decisions are coming up next. We keep you updated through the build, and you can call or text us with questions at <a href={business.phoneHref}>{business.phone}</a>.</p>}
+          {!business.communicationMethod && <p><Todo id="communication-method" label="Owner: describe how you update clients (method + frequency)" hideWhenAllowed /></p>}
+        </div>
+      </div>
+      <div>
+        <h2 class="text-3xl text-navy md:text-4xl">What to bring to the first meeting</h2>
+        <ul class="check-list mt-5">{prepare.map((p) => <li>{p}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-cream-200/50 py-14" aria-label="Request an estimate">
+    <div class="container-x grid gap-10 lg:grid-cols-12 lg:items-center">
+      <div class="lg:col-span-5">
+        <h2 class="text-3xl text-navy md:text-4xl">Start with step one</h2>
+        <p class="mt-4 text-lg text-stone">Send a few details and we will set up a consultation and site visit.</p>
+        <p class="mt-4"><a href={business.phoneHref} class="link" data-track="click_call"><Icon name="phone" class="inline h-4 w-4" /> Or call {business.phone}</a></p>
+      </div>
+      <div class="lg:col-span-7"><EstimateForm variant="quick" /></div>
+    </div>
+  </section>
+</BaseLayout>

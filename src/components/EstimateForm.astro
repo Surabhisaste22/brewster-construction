@@ -1,0 +1,167 @@
+---
+/**
+ * Lead form. Posts JSON as text/plain (no CORS preflight) to the Google Apps Script web app.
+ * Without JS it posts url-encoded to the same endpoint (Apps Script handles both).
+ */
+import Icon from './Icon.astro';
+import Todo from './Todo.astro';
+import { business } from '../data/business';
+import { areas } from '../data/areas';
+import { FORM_ENDPOINT, TURNSTILE_SITE_KEY } from '../lib/config';
+
+interface Props {
+  variant?: 'quick' | 'full';
+  town?: string;
+  projectType?: string;
+  heading?: string;
+  id?: string;
+  dark?: boolean;
+}
+const { variant = 'quick', town = '', projectType = '', heading, id = 'estimate', dark = false } = Astro.props;
+const full = variant === 'full';
+const uid = `${id}-${variant}`;
+const projectTypes = ['New Home', 'Addition', 'Renovation', 'Garage Conversion', 'Deck/Porch', 'Not sure'];
+const timelines = ['ASAP', '1 to 3 months', '3 to 6 months', '6+ months', 'Just planning'];
+const budgets = ['Prefer to discuss', 'Under $50k', '$50k to $100k', '$100k to $250k', '$250k to $500k', '$500k+'];
+const heard = ['Google search', 'Facebook', 'Instagram', 'Friend or neighbor', 'Saw a jobsite or sign', 'Other'];
+const mailto = `mailto:${business.email}?subject=${encodeURIComponent('Estimate request')}`;
+---
+<div id={id} class:list={['on-light scroll-mt-24 rounded-2xl p-5 sm:p-7', dark ? 'bg-white text-charcoal shadow-2xl' : 'card border border-navy/5']} data-estimate-form>
+  {heading && <h2 class="text-2xl text-navy sm:text-3xl">{heading}</h2>}
+  <p class="mt-1 flex flex-wrap items-center gap-x-2 text-sm font-semibold text-oak-dark">
+    <span>Free estimate. No obligation.</span>
+    {business.responseTime ? <span class="font-normal text-stone">{business.responseTime}</span> : <Todo id="response-time" label="Response-time promise" hideWhenAllowed />}
+  </p>
+  {!FORM_ENDPOINT && <p class="mt-2"><Todo id="form-endpoint" label="Set PUBLIC_FORM_ENDPOINT (Apps Script URL)" hideWhenAllowed /></p>}
+
+  <form
+    class="estimate-form mt-5 grid gap-4"
+    action={FORM_ENDPOINT || mailto}
+    method="post"
+    novalidate
+    data-endpoint={FORM_ENDPOINT}
+    data-variant={variant}
+    data-turnstile={TURNSTILE_SITE_KEY || undefined}
+    aria-describedby={`${uid}-status`}
+  >
+    <div class:list={['grid gap-4', full && 'sm:grid-cols-2']}>
+      <div>
+        <label for={`${uid}-name`} class="field-label">Name <span aria-hidden="true" class="text-red-800">*</span></label>
+        <input id={`${uid}-name`} name="name" type="text" class="field" required maxlength="100" autocomplete="name" aria-describedby={`${uid}-name-err`} />
+        <p id={`${uid}-name-err`} class="field-error" hidden></p>
+      </div>
+      <div>
+        <label for={`${uid}-phone`} class="field-label">Phone <span aria-hidden="true" class="text-red-800">*</span></label>
+        <input id={`${uid}-phone`} name="phone" type="tel" class="field" required inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(336) 555-0123" aria-describedby={`${uid}-phone-err`} />
+        <p id={`${uid}-phone-err`} class="field-error" hidden></p>
+      </div>
+      {full && (
+        <div class="sm:col-span-2">
+          <label for={`${uid}-email`} class="field-label">Email</label>
+          <input id={`${uid}-email`} name="email" type="email" class="field" inputmode="email" autocomplete="email" maxlength="150" aria-describedby={`${uid}-email-err`} />
+          <p id={`${uid}-email-err`} class="field-error" hidden></p>
+        </div>
+      )}
+      <div>
+        <label for={`${uid}-town`} class="field-label">Town</label>
+        <select id={`${uid}-town`} name="town" class="field" autocomplete="address-level2">
+          <option value="">Choose your town</option>
+          {areas.map((a) => <option value={a.name} selected={a.name === town}>{a.name}</option>)}
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div>
+        <label for={`${uid}-type`} class="field-label">Project type</label>
+        <select id={`${uid}-type`} name="project_type" class="field">
+          <option value="">Choose a project type</option>
+          {projectTypes.map((p) => <option value={p} selected={p === projectType}>{p}</option>)}
+        </select>
+      </div>
+      {full && (
+        <>
+          <fieldset class="sm:col-span-2">
+            <legend class="field-label">Preferred contact method</legend>
+            <div class="flex flex-wrap gap-2">
+              {['Call', 'Text', 'Email'].map((m, i) => (
+                <label class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-navy/25 bg-white px-4 has-[:checked]:border-navy has-[:checked]:bg-navy/5">
+                  <input type="radio" name="contact_method" value={m} checked={i === 0} class="h-4 w-4 accent-navy" /> {m}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <div>
+            <label for={`${uid}-timeline`} class="field-label">Timeline</label>
+            <select id={`${uid}-timeline`} name="timeline" class="field">
+              <option value="">Choose a timeline</option>
+              {timelines.map((t) => <option value={t}>{t}</option>)}
+            </select>
+          </div>
+          <div>
+            <label for={`${uid}-budget`} class="field-label">Budget range <span class="font-normal text-stone">(optional)</span></label>
+            <select id={`${uid}-budget`} name="budget" class="field">
+              {budgets.map((b) => <option value={b}>{b}</option>)}
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label for={`${uid}-address`} class="field-label">Property address or lot status <span class="font-normal text-stone">(optional)</span></label>
+            <input id={`${uid}-address`} name="address" type="text" class="field" maxlength="200" autocomplete="street-address" placeholder="e.g. I own a lot in King, or still looking" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for={`${uid}-heard`} class="field-label">How did you hear about us? <span class="font-normal text-stone">(optional)</span></label>
+            <select id={`${uid}-heard`} name="heard" class="field">
+              <option value="">Choose one</option>
+              {heard.map((h) => <option value={h}>{h}</option>)}
+            </select>
+          </div>
+        </>
+      )}
+      <div class:list={[full && 'sm:col-span-2']}>
+        <label for={`${uid}-message`} class="field-label">Tell us about your project <span class="font-normal text-stone">(optional)</span></label>
+        <textarea id={`${uid}-message`} name="message" rows={full ? 5 : 3} class="field" maxlength="2000"></textarea>
+      </div>
+    </div>
+
+    <!-- Honeypot: humans never see or fill this -->
+    <div class="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+      <label for={`${uid}-website`}>Website</label>
+      <input id={`${uid}-website`} name="website" type="text" tabindex="-1" autocomplete="off" />
+    </div>
+    <input type="hidden" name="form_variant" value={variant} />
+    <input type="hidden" name="page_url" value="" />
+    <input type="hidden" name="referrer" value="" />
+    <input type="hidden" name="utm_source" value="" />
+    <input type="hidden" name="utm_medium" value="" />
+    <input type="hidden" name="utm_campaign" value="" />
+    <input type="hidden" name="timestamp_rendered" value="" />
+
+    {full && (
+      <div>
+        <label class="flex items-start gap-3 text-sm">
+          <input type="checkbox" name="consent" value="yes" required class="mt-1 h-5 w-5 shrink-0 accent-navy" aria-describedby={`${uid}-consent-err`} />
+          <span>I agree to be contacted by Brewster Construction about my project by phone, text or email. Message/data rates may apply. See our <a href="/privacy/" class="link">privacy policy</a>.</span>
+        </label>
+        <p id={`${uid}-consent-err`} class="field-error" hidden></p>
+      </div>
+    )}
+
+    {TURNSTILE_SITE_KEY && <div class="cf-turnstile-slot min-h-[65px]"></div>}
+
+    <button type="submit" class="btn-cta w-full text-lg">
+      <span class="btn-label">Get a Free Estimate</span>
+      <Icon name="arrow" />
+    </button>
+    <p id={`${uid}-status`} class="form-status text-sm" role="status" aria-live="polite"></p>
+    <noscript>
+      <p class="rounded-md bg-cream p-3 text-sm">JavaScript is off. You can still call us at <a href={business.phoneHref} class="link">{business.phone}</a> or email <a href={`mailto:${business.email}`} class="link">{business.email}</a>.</p>
+    </noscript>
+    <p class="text-center text-sm text-stone">Prefer to talk? <a href={business.phoneHref} class="link" data-track="click_call">Call {business.phone}</a></p>
+  </form>
+  <div class="form-success hidden py-6 text-center" tabindex="-1">
+    <p class="font-display text-2xl text-navy">Thanks! We got your request.</p>
+    <p class="mt-2 text-stone">We will be in touch soon. Taking you to the next step…</p>
+  </div>
+</div>
+
+<script>
+  import '../scripts/form.ts';
+</script>

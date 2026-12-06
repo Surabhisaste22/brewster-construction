@@ -1,0 +1,40 @@
+---
+/**
+ * Dev-only image slot report at /_images/.
+ * getStaticPaths returns nothing in production, so this page never ships.
+ * (Astro ignores files starting with "_", hence the dynamic route.)
+ */
+import { expectedSlots } from '../lib/images';
+
+export function getStaticPaths() {
+  return import.meta.env.DEV ? [{ params: { devpage: '_images' } }] : [];
+}
+const slots = expectedSlots();
+const found = slots.filter((s) => s.found).length;
+---
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Image slots (dev)</title>
+    <style>
+      body { font: 15px/1.5 system-ui, sans-serif; margin: 2rem; color: #1e1e1e; background: #f7f2e9; }
+      table { border-collapse: collapse; width: 100%; background: #fff; }
+      td, th { border-bottom: 1px solid #ddd; padding: .5rem .75rem; text-align: left; }
+      code { font-size: 13px; }
+    </style>
+  </head>
+  <body>
+    <h1>Image slots: {found} / {slots.length} found</h1>
+    <p>Copy files into <code>src/assets/images/</code> using these exact paths, then rebuild. Blur house numbers and license plates first.</p>
+    <table>
+      <thead><tr><th>Status</th><th>Path</th><th>Note</th></tr></thead>
+      <tbody>
+        {slots.map((s) => (
+          <tr><td>{s.found ? '✅ found' : '❌ missing'}</td><td><code>src/assets/images/{s.key}</code></td><td>{s.note ?? ''}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </body>
+</html>

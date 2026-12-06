@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { business } from '../data/business';
+import { CAL_URL } from '../lib/config';
+---
+<BaseLayout
+  title="Thank You | Brewster Construction"
+  description="Thanks for reaching out to Brewster Construction. We received your estimate request and will be in touch soon. Questions? Call (336) 406-0013."
+  noindex
+  cta={false}
+>
+  <section class="py-20 md:py-28">
+    <div class="container-x max-w-2xl text-center">
+      <span class="inline-flex h-16 w-16 items-center justify-center rounded-full bg-navy text-amber"><Icon name="check" class="h-8 w-8" /></span>
+      <h1 class="mt-6 text-4xl text-navy md:text-5xl">Thank you. We got your request.</h1>
+      <p class="mt-4 text-lg text-stone">{business.responseTime ?? 'We will be in touch soon to talk about your project.'} If it is urgent, give us a call.</p>
+      <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+        <a href={business.phoneHref} class="btn-cta" data-track="click_call"><Icon name="phone" /> Call {business.phone}</a>
+        {CAL_URL && <a href="/schedule/" class="btn-outline-dark" data-track="book_consult_open">Prefer to pick a time? Book a consult</a>}
+      </div>
+      <p class="mt-10 text-stone">While you wait: <a href="/projects/" class="link">see our recent projects</a> or <a href="/process/" class="link">read how we build</a>.</p>
+    </div>
+  </section>
+</BaseLayout>

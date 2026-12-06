@@ -1,0 +1,91 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import SmartImage from '../components/SmartImage.astro';
+import Icon from '../components/Icon.astro';
+import Todo from '../components/Todo.astro';
+import AreaChips from '../components/AreaChips.astro';
+import { business } from '../data/business';
+import { BUSINESS_ID } from '../lib/schema';
+import { findImage } from '../lib/images';
+const ownerPhoto = ['about/owner.jpg', 'about/team.jpg'].find((k) => findImage(k));
+
+const values = [
+  { title: 'Clarity', text: 'A written scope, plain-language estimates and straight answers, so you know what you are paying for and what happens next.', icon: 'ruler' },
+  { title: 'Craftsmanship', text: 'Oak cabinetry and custom millwork, tongue-and-groove ceilings, custom tile, and standards like 2×6 walls built in from the start.', icon: 'hammer' },
+  { title: 'Communication', text: 'One team coordinating every trade, and a builder who picks up the phone.', icon: 'chat' },
+];
+---
+<BaseLayout
+  title="About Brewster Construction | Builder in Pinnacle, NC"
+  description="Brewster Construction is a locally owned builder in Pinnacle, NC, building homes, additions and renovations across four counties. Get a free estimate."
+  crumbs={[{ name: 'About', href: '/about/' }]}
+  jsonLd={[{ '@type': 'AboutPage', name: 'About Brewster Construction', about: { '@id': BUSINESS_ID } }]}
+>
+  <PageHero
+    eyebrow="About us"
+    title="A Local Builder From Pinnacle, NC"
+    lede="Brewster Construction is a locally owned residential general contractor based in Pinnacle. We build custom homes, additions, renovations and outdoor living spaces across Surry, Stokes, Forsyth and Yadkin counties."
+    estimateHref="/contact/"
+  />
+
+  <section class="py-14 md:py-20">
+    <div class="container-x grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        {ownerPhoto
+          ? <SmartImage src={ownerPhoto} alt={business.ownerName ? `${business.ownerName}, owner of Brewster Construction` : 'The Brewster Construction team'} ratio="4 / 5" role="gallery" class="rounded-xl" />
+          : <SmartImage src="projects/custom-estate-pinnacle/03-great-room-vaulted-beams.jpg" alt="Vaulted great room with black walnut beams in a Brewster Construction custom home in Pinnacle, NC" ratio="4 / 5" role="gallery" caption="Pinnacle custom estate" class="rounded-xl" tone="oak" />}
+      </div>
+      <div class="prose-b lg:col-span-7">
+        <h2>Who we are</h2>
+        {business.ownerName && business.ownerBio
+          ? <p>{business.ownerBio}</p>
+          : <p><Todo id="owner-bio" label="Owner/team names, photo and short bio" hideWhenAllowed /></p>}
+        <p>We build the kind of homes we would want to live in: thoughtfully planned, carefully finished, and built with the parts you do not see done right. That is why 2×6 exterior walls, sound insulation where it matters most and insulated garages come standard in our new homes.</p>
+        <p>Our recent work includes a 5,894 square foot custom estate in Pinnacle, new homes in Ararat and Mount Airy, a covered deck rebuild in Pilot Mountain and a garage-to-living-space conversion in Mount Airy. You can see them all on our <a href="/projects/">projects page</a>.</p>
+
+        <h2>The facts</h2>
+        <ul>
+          <li>Based in {business.locality}, NC {business.postalCode}</li>
+          <li>Building across {business.counties.join(', ')} counties</li>
+          <li>Specialties: {business.specialties.join(', ')}</li>
+          <li>Years in business: {business.yearsInBusiness ?? <Todo id="years-in-business" label="Years in business" hideWhenAllowed />}</li>
+          <li>NC general contractor license: {business.licenseNumber ? `#${business.licenseNumber}` : <Todo id="license-number" label="NC GC license number" hideWhenAllowed />}</li>
+          <li>Insurance: {business.insured === null ? <Todo id="insurance" label="Insured/bonded status" hideWhenAllowed /> : business.insured ? 'Insured' : 'Ask us for details'}</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-white py-14 md:py-20" aria-labelledby="values-heading">
+    <div class="container-x">
+      <h2 id="values-heading" class="text-3xl text-navy md:text-4xl">What we care about</h2>
+      <ul class="mt-8 grid gap-6 md:grid-cols-3">
+        {values.map((v) => (
+          <li class="rounded-xl border border-navy/10 p-6">
+            <span class="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-navy text-amber"><Icon name={v.icon} class="h-6 w-6" /></span>
+            <h3 class="mt-4 text-xl text-navy">{v.title}</h3>
+            <p class="mt-2 text-stone">{v.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="py-14" aria-labelledby="follow-heading">
+    <div class="container-x grid gap-10 md:grid-cols-2">
+      <div>
+        <h2 id="follow-heading" class="text-2xl text-navy md:text-3xl">Follow our builds</h2>
+        <p class="mt-3 text-stone">We post progress photos from active jobsites on Facebook and Instagram.</p>
+        <div class="mt-5 flex flex-wrap gap-3">
+          <a href={business.facebook} target="_blank" rel="noopener noreferrer" class="btn-outline-dark"><Icon name="facebook" /> Facebook</a>
+          <a href={business.instagram} target="_blank" rel="noopener noreferrer" class="btn-outline-dark"><Icon name="instagram" /> Instagram</a>
+        </div>
+      </div>
+      <div>
+        <h2 class="text-2xl text-navy md:text-3xl">Where we build</h2>
+        <div class="mt-4"><AreaChips /></div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

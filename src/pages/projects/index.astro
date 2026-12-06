@@ -1,0 +1,90 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { projects, typeLabels, type ProjectType } from '../../data/projects';
+import { absUrl } from '../../lib/config';
+
+const filters: { value: string; label: string }[] = [
+  { value: 'all', label: 'All' },
+  ...(['new-home', 'addition', 'renovation', 'deck-porch'] as ProjectType[]).map((t) => ({ value: t, label: typeLabels[t] })),
+];
+const towns = [...new Set(projects.map((p) => p.town))].sort();
+const ordered = [...projects].sort((a, b) => Number(b.status === 'completed') - Number(a.status === 'completed') || Number(b.featured) - Number(a.featured));
+---
+<BaseLayout
+  title="Our Projects: Custom Homes, Decks & More | Brewster"
+  description="Custom homes, a garage conversion and a covered deck rebuild in Pinnacle, Mount Airy, Pilot Mountain, Ararat and King, NC. Get a free estimate."
+  crumbs={[{ name: 'Projects', href: '/projects/' }]}
+  jsonLd={[{
+    '@type': 'CollectionPage',
+    name: 'Brewster Construction projects',
+    mainEntity: { '@type': 'ItemList', itemListElement: ordered.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: `${p.typeLabel} in ${p.town}, NC`, url: absUrl(`/projects/${p.slug}/`) })) },
+  }]}
+>
+  <PageHero
+    eyebrow="Our work"
+    title="Custom Homes, Additions & Outdoor Living Projects in NC"
+    lede="Real projects from Surry and Stokes counties. Every number and detail here comes from the build itself."
+    estimateHref="/contact/"
+  />
+
+  <section class="py-12 md:py-16" aria-labelledby="grid-heading">
+    <div class="container-x">
+      <h2 id="grid-heading" class="sr-only">Project list</h2>
+      <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between" data-filters hidden>
+        <div role="group" aria-label="Filter by project type" class="flex flex-wrap gap-2">
+          {filters.map((f, i) => (
+            <button type="button" class="chip aria-pressed:border-navy aria-pressed:bg-navy aria-pressed:text-cream" data-filter-type={f.value} aria-pressed={i === 0 ? 'true' : 'false'}>{f.label}</button>
+          ))}
+        </div>
+        <label class="flex items-center gap-2 text-sm font-semibold text-navy">
+          Town
+          <select class="field w-auto min-w-44" data-filter-town>
+            <option value="all">All towns</option>
+            {towns.map((t) => <option value={t}>{t}</option>)}
+          </select>
+        </label>
+      </div>
+      <p class="mt-4 text-sm text-stone" aria-live="polite" data-filter-status></p>
+      <ul class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" data-project-grid>
+        {ordered.map((p) => <li data-types={p.type.join(' ')} data-town={p.town}><ProjectCard project={p} headingLevel="h3" /></li>)}
+      </ul>
+      <p class="mt-8 hidden rounded-lg bg-white p-6 text-center" data-empty>No projects match those filters yet. <a href="/contact/" class="link">Tell us about yours</a>.</p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-filters]');
+  if (bar) {
+    bar.hidden = false; // progressive enhancement: filters appear only with JS
+    const buttons = [...bar.querySelectorAll<HTMLButtonElement>('[data-filter-type]')];
+    const townSel = bar.querySelector<HTMLSelectElement>('[data-filter-town]')!;
+    const items = [...document.querySelectorAll<HTMLElement>('[data-project-grid] > li')];
+    const status = document.querySelector<HTMLElement>('[data-filter-status]')!;
+    const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+    const params = new URLSearchParams(location.search);
+    let type = params.get('type') || 'all';
+    let town = params.get('town') || 'all';
+    const apply = () => {
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filterType === type)));
+      townSel.value = [...townSel.options].some((o) => o.value === town) ? town : 'all';
+      let n = 0;
+      items.forEach((li) => {
+        const ok = (type === 'all' || li.dataset.types!.split(' ').includes(type)) && (town === 'all' || li.dataset.town === town);
+        li.hidden = !ok;
+        if (ok) n++;
+      });
+      empty.classList.toggle('hidden', n > 0);
+      status.textContent = `Showing ${n} project${n === 1 ? '' : 's'}`;
+      const u = new URL(location.href);
+      type === 'all' ? u.searchParams.delete('type') : u.searchParams.set('type', type);
+      town === 'all' ? u.searchParams.delete('town') : u.searchParams.set('town', town);
+      history.replaceState(null, '', u);
+    };
+    buttons.forEach((b) => b.addEventListener('click', () => { type = b.dataset.filterType!; apply(); }));
+    townSel.addEventListener('change', () => { town = townSel.value; apply(); });
+    apply();
+  }
+</script>

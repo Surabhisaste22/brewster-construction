@@ -1,0 +1,10 @@
+---
+import { areas, type Area } from '../data/areas';
+interface Props { items?: Area[]; suffix?: string }
+const { items = areas, suffix = ', NC' } = Astro.props;
+---
+<ul class="flex flex-wrap gap-2">
+  {items.map((a) => (
+    <li><a href={`/service-areas/${a.slug}/`} class="chip">{a.name}{suffix}</a></li>
+  ))}
+</ul>

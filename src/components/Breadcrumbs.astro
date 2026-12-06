@@ -1,0 +1,21 @@
+---
+import type { Crumb } from '../lib/schema';
+interface Props { crumbs: Crumb[] }
+const { crumbs } = Astro.props;
+---
+<nav aria-label="Breadcrumb" class="border-b border-navy/10 bg-cream-200/60">
+  <ol class="container-x flex flex-wrap items-center gap-x-2 gap-y-1 py-2.5 text-sm text-stone">
+    {crumbs.map((c, i) => (
+      <li class="flex items-center gap-2">
+        {i < crumbs.length - 1 ? (
+          <>
+            <a href={c.href} class="inline-flex min-h-8 items-center text-navy underline decoration-navy/30 hover:decoration-navy">{c.name}</a>
+            <span aria-hidden="true" class="text-stone/60">/</span>
+          </>
+        ) : (
+          <span aria-current="page" class="font-medium text-charcoal">{c.name}</span>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>

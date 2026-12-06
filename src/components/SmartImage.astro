@@ -1,0 +1,79 @@
+---
+/**
+ * Real photo if the file exists in src/assets/images, otherwise a branded placeholder
+ * with the same aspect ratio (no layout shift). Drop a file in → it appears on next build.
+ */
+import { Picture } from 'astro:assets';
+import { findImage } from '../lib/images';
+import { IS_DEV } from '../lib/config';
+
+type Role = 'hero' | 'card' | 'gallery' | 'wide';
+interface Props {
+  /** Key relative to src/assets/images, e.g. "projects/new-home-ararat/01-exterior-front.jpg" (or several, first found wins) */
+  src: string | string[];
+  alt: string;
+  ratio?: string; // CSS aspect-ratio, e.g. "4 / 3"
+  role?: Role;
+  /** Placeholder caption, e.g. "Garage Conversion · Mount Airy" */
+  caption?: string;
+  sizes?: string;
+  class?: string;
+  imgClass?: string;
+  tone?: 'navy' | 'oak';
+  /** Fill the parent (absolute) instead of reserving an aspect ratio */
+  fill?: boolean;
+}
+
+const { src, alt, ratio = '4 / 3', role = 'card', caption, sizes, class: cls = '', imgClass = '', tone = 'navy', fill = false } = Astro.props;
+const keys = Array.isArray(src) ? src : [src];
+const foundKey = keys.find((k) => findImage(k));
+const image = foundKey ? findImage(foundKey) : undefined;
+
+const widthsByRole: Record<Role, number[]> = {
+  hero: [640, 960, 1280, 1600, 1920, 2400],
+  wide: [640, 960, 1280, 1600, 1920],
+  card: [400, 600, 800, 1000],
+  gallery: [480, 800, 1200, 1600],
+};
+const sizesByRole: Record<Role, string> = {
+  hero: '100vw',
+  wide: '(min-width: 1280px) 1216px, 100vw',
+  card: '(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw',
+  gallery: '(min-width: 1024px) 50vw, 100vw',
+};
+const isHero = role === 'hero';
+const wrapperStyle = fill ? undefined : `aspect-ratio: ${ratio}`;
+const placeholderKey = keys[0];
+---
+{image ? (
+  <div class:list={[fill ? 'absolute inset-0' : 'relative', 'overflow-hidden bg-navy/10', cls]} style={wrapperStyle}>
+    <Picture
+      src={image}
+      alt={alt}
+      formats={['avif', 'webp']}
+      widths={widthsByRole[role].filter((w) => w <= image.width).concat(image.width < widthsByRole[role][0] ? [image.width] : [])}
+      sizes={sizes ?? sizesByRole[role]}
+      loading={isHero ? 'eager' : 'lazy'}
+      decoding={isHero ? 'sync' : 'async'}
+      fetchpriority={isHero ? 'high' : 'auto'}
+      class:list={['h-full w-full object-cover', imgClass]}
+    />
+  </div>
+) : (
+  <div
+    class:list={['ph', tone === 'oak' && 'ph-oak', fill ? 'absolute inset-0' : '', IS_DEV && 'ph-dev', cls]}
+    style={wrapperStyle}
+    role="img"
+    aria-label={`Photo coming soon: ${alt}`}
+    data-placeholder={placeholderKey}
+  >
+    <div class="flex flex-col items-center">
+      {!isHero && <svg class="h-10 w-10 text-amber/90" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <path d="M6 22 24 8l18 14M11 19v20h26V19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" />
+        <path d="M20 39V28h8v11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" />
+      </svg>}
+      {!isHero && <p class="ph-cap" aria-hidden="true">Photo coming soon{caption ? ` · ${caption}` : ''}</p>}
+      {IS_DEV && <p class="ph-path" aria-hidden="true">src/assets/images/{placeholderKey}</p>}
+    </div>
+  </div>
+)}

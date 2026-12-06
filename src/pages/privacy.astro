@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { business } from '../data/business';
+// TEMPLATE: have a qualified attorney review before launch (see TODO.md).
+const updated = 'December 2026';
+---
+<BaseLayout
+  title="Privacy Policy | Brewster Construction"
+  description="How Brewster Construction LLC collects, uses and protects the information you share through our website and estimate forms."
+  crumbs={[{ name: 'Privacy Policy', href: '/privacy/' }]}
+  cta={false}
+>
+  <article class="container-x py-14 md:py-20">
+    <div class="prose-b">
+      <h1 class="text-4xl text-navy md:text-5xl">Privacy Policy</h1>
+      <p class="text-sm text-stone">Last updated: {updated}</p>
+      <p>This policy explains how {business.legalName} (“we”, “us”) handles information collected through this website.</p>
+      <h2>Information we collect</h2>
+      <ul>
+        <li><strong>Information you give us:</strong> when you request an estimate we collect what you enter, such as your name, phone number, email, town, project details, timeline, budget range and property or lot information.</li>
+        <li><strong>Technical information:</strong> the page you submitted from, the referring page and campaign tags (UTM parameters) so we know how you found us.</li>
+        <li><strong>Analytics:</strong> if enabled, Google Analytics collects usage data such as pages viewed and device type using cookies. You can opt out with the <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener noreferrer" target="_blank">Google Analytics opt-out add-on</a> or your browser settings.</li>
+      </ul>
+      <h2>How we use it</h2>
+      <p>We use your information to respond to your request, prepare estimates, schedule visits and communicate about your project. With your consent, we may contact you by phone, text or email. Message and data rates may apply. You can ask us to stop at any time.</p>
+      <h2>How it is stored</h2>
+      <p>Form submissions are stored in a private Google Sheet and sent to our business email. We use service providers (Google, and if enabled, Cal.com and Cloudflare) who process data on our behalf.</p>
+      <h2>Sharing</h2>
+      <p>We do not sell your personal information. We share it only with providers who help us operate, when required by law, or with your permission.</p>
+      <h2>Your choices</h2>
+      <p>To access, correct or delete your information, contact us at <a href={`mailto:${business.email}`}>{business.email}</a> or {business.phone}.</p>
+      <h2>Children</h2>
+      <p>This site is not directed to children under 13 and we do not knowingly collect their information.</p>
+      <h2>Changes</h2>
+      <p>We may update this policy. The date above shows when it last changed.</p>
+    </div>
+  </article>
+</BaseLayout>

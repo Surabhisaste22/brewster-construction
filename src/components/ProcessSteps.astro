@@ -1,0 +1,17 @@
+---
+import { steps } from '../data/process';
+interface Props { detailed?: boolean; headingLevel?: 'h3' | 'h2' }
+const { detailed = false, headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+---
+<ol class:list={['relative grid gap-6', detailed ? 'md:gap-8' : 'md:grid-cols-5 md:gap-4']}>
+  {steps.map((s) => (
+    <li class:list={['reveal relative', detailed ? 'grid gap-4 rounded-xl bg-white p-6 shadow-sm md:grid-cols-[auto_1fr] md:gap-8 md:p-8' : 'border-t-2 border-navy pt-5']}>
+      <span class="font-display text-5xl leading-none font-semibold text-oak tabular" aria-hidden="true">0{s.n}</span>
+      <div>
+        <H class="text-xl text-navy"><span class="sr-only">Step {s.n}: </span>{s.title}</H>
+        <p class="mt-2 text-[0.98rem] text-stone">{detailed ? s.detail : s.short}</p>
+      </div>
+    </li>
+  ))}
+</ol>

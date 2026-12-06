@@ -1,0 +1,156 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getImage } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Gallery from '../../components/Gallery.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import Icon from '../../components/Icon.astro';
+import Todo from '../../components/Todo.astro';
+import { projects, typeLabels, isLight, type Project } from '../../data/projects';
+import { services } from '../../data/services';
+import { areaByName } from '../../data/areas';
+import { buildStats, buildStatsProject } from '../../data/stats';
+import { projectGallery } from '../../lib/images';
+import { absUrl } from '../../lib/config';
+import { BUSINESS_ID } from '../../lib/schema';
+
+export const getStaticPaths = (() => projects.map((p) => ({ params: { slug: p.slug }, props: { project: p } }))) satisfies GetStaticPaths;
+interface Props { project: Project }
+const { project: p } = Astro.props;
+
+const gallery = projectGallery(p);
+const realImages = gallery.filter((g) => g.image);
+const ldImages = await Promise.all(realImages.slice(0, 4).map(async (g) => absUrl((await getImage({ src: g.image!, width: 1200, format: 'jpg' })).src)));
+const light = isLight(p);
+const relatedServices = services.filter((s) => p.services.includes(s.slug));
+const area = areaByName(p.town);
+const more = projects.filter((o) => o.slug !== p.slug && (o.town === p.town || o.type.some((t) => p.type.includes(t)))).slice(0, 3);
+const fmt = new Intl.NumberFormat('en-US');
+const h1 = `${p.typeLabel} in ${p.town}, NC`;
+const facts = [
+  { label: 'Project type', value: p.type.map((t) => typeLabels[t]).join(', ') },
+  { label: 'Location', value: `${p.town}, NC · ${p.county} County` },
+  p.sqft && { label: 'Size', value: p.sqft },
+  p.bedBath && { label: 'Layout', value: p.bedBath },
+  { label: 'Status', value: p.completedLabel },
+].filter(Boolean) as { label: string; value: string }[];
+
+const ld: Record<string, unknown> = {
+  '@type': 'CreativeWork',
+  '@id': absUrl(`/projects/${p.slug}/#project`),
+  name: h1,
+  description: p.seoDescription,
+  url: absUrl(`/projects/${p.slug}/`),
+  creator: { '@id': BUSINESS_ID },
+  locationCreated: { '@type': 'Place', name: `${p.town}, NC`, address: { '@type': 'PostalAddress', addressLocality: p.town, addressRegion: 'NC' } },
+  genre: p.type.map((t) => typeLabels[t]).join(', '),
+};
+if (p.completedDate) ld.dateCreated = p.completedDate;
+if (ldImages.length) ld.image = ldImages;
+---
+<BaseLayout
+  title={p.seoTitle}
+  description={p.seoDescription}
+  crumbs={[{ name: 'Projects', href: '/projects/' }, { name: h1, href: `/projects/${p.slug}/` }]}
+  jsonLd={[ld]}
+  ogImageKey={realImages[0]?.key}
+  ogType="article"
+  cta={{ heading: `Want something like this in ${p.town}?`, text: `Get a free estimate. Tell us what you have in mind and we will walk the property with you.` }}
+>
+  <PageHero eyebrow={light ? 'Recent & in progress' : typeLabels[p.type[0]]} title={h1} lede={p.summary} estimateHref="/contact/" />
+
+  <section class="py-12 md:py-16">
+    <div class="container-x grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-8">
+        {light && (
+          <p class="mb-6 inline-flex items-center gap-2 rounded-full bg-amber px-4 py-2 text-sm font-semibold text-navy">Recent &amp; in progress · {p.completedLabel}</p>
+        )}
+        <h2 class="sr-only">Photos</h2>
+        <Gallery items={gallery.length ? gallery : [{ key: `projects/${p.slug}/01-photo.jpg`, alt: `${h1}, photos coming soon` }]} caption={`${p.typeLabel} · ${p.town}`} />
+        {light && (
+          <p class="mt-4"><Todo id={`project-${p.slug}`} label="Owner: confirm completion and send photos/details" hideWhenAllowed /></p>
+        )}
+      </div>
+      <aside class="lg:col-span-4">
+        <dl class="card divide-y divide-navy/10">
+          {facts.map((f) => (
+            <div class="flex flex-col gap-0.5 px-5 py-4">
+              <dt class="text-xs font-semibold tracking-wider text-oak-dark uppercase">{f.label}</dt>
+              <dd class="font-medium text-navy">{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+        {p.progressNote && <p class="mt-4 rounded-lg bg-cream-200 p-4 text-sm text-charcoal">{p.progressNote}</p>}
+        <a href="/contact/" class="btn-cta mt-5 w-full" data-track="click_estimate_cta">Get a Free Estimate</a>
+      </aside>
+    </div>
+  </section>
+
+  {!light && (
+    <section class="bg-white py-14 md:py-20">
+      <div class="container-x grid gap-10 md:grid-cols-2">
+        {p.scope.length > 0 && (
+          <div>
+            <h2 class="text-3xl text-navy">The scope</h2>
+            <ul class="check-list mt-6">{p.scope.map((s) => <li>{s}</li>)}</ul>
+          </div>
+        )}
+        {p.highlights.length > 0 && (
+          <div>
+            <h2 class="text-3xl text-navy">Details we’re proud of</h2>
+            <ul class="check-list mt-6">{[...p.highlights, ...p.features].map((s) => <li>{s}</li>)}</ul>
+            {p.materials.length > 0 && (
+              <p class="mt-6 text-sm text-stone"><strong class="text-navy">Materials:</strong> {p.materials.join(' · ')}</p>
+            )}
+          </div>
+        )}
+      </div>
+    </section>
+  )}
+
+  {p.slug === buildStatsProject && (
+    <section class="on-dark bg-navy py-14 text-cream" aria-labelledby="by-numbers">
+      <div class="container-x">
+        <h2 id="by-numbers" class="text-3xl text-cream md:text-4xl">Behind the build, by the numbers</h2>
+        <dl class="mt-8 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4">
+          {buildStats.map((s) => (
+            <div class="flex flex-col-reverse border-t border-cream/15 pt-4">
+              <dt class="mt-1 text-sm text-cream/80">{s.label}</dt>
+              <dd class="font-display text-4xl font-semibold text-amber tabular">{fmt.format(s.value)}{s.suffix}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  )}
+
+  <section class="py-14">
+    <div class="container-x grid gap-10 md:grid-cols-2">
+      <div>
+        <h2 class="text-2xl text-navy">Related services</h2>
+        <ul class="mt-4 flex flex-wrap gap-2">
+          {relatedServices.map((s) => <li><a href={`/services/${s.slug}/`} class="chip">{s.name} <Icon name="arrow" class="ml-1 h-4 w-4" /></a></li>)}
+        </ul>
+      </div>
+      {area && (
+        <div>
+          <h2 class="text-2xl text-navy">Building in {p.town}</h2>
+          <p class="mt-3 text-stone">See what we build in and around {p.town}, {area.county} County.</p>
+          <p class="mt-3"><a href={`/service-areas/${area.slug}/`} class="link">Builder in {p.town}, NC</a></p>
+        </div>
+      )}
+    </div>
+  </section>
+
+  {more.length > 0 && (
+    <section class="bg-white py-14" aria-labelledby="more-projects">
+      <div class="container-x">
+        <h2 id="more-projects" class="text-3xl text-navy">More projects</h2>
+        <ul class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {more.map((o) => <li><ProjectCard project={o} /></li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+</BaseLayout>

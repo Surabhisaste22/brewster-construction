@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { services } from '../data/services';
+import { business } from '../data/business';
+---
+<BaseLayout
+  title="Page Not Found | Brewster Construction"
+  description="That page could not be found. Explore Brewster Construction services and projects, or call (336) 406-0013 for a free estimate."
+  path="/404/"
+  noindex
+>
+  <section class="py-20 md:py-28">
+    <div class="container-x max-w-3xl text-center">
+      <p class="font-display text-7xl font-semibold text-oak">404</p>
+      <h1 class="mt-4 text-4xl text-navy md:text-5xl">We couldn’t find that page</h1>
+      <p class="mt-4 text-lg text-stone">It may have moved. Here are some places to start, or call us and we will point you the right way.</p>
+      <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+        <a href="/" class="btn-outline-dark">Go to the home page</a>
+        <a href={business.phoneHref} class="btn-cta" data-track="click_call"><Icon name="phone" /> Call {business.phone}</a>
+      </div>
+      <ul class="mt-10 flex flex-wrap justify-center gap-2">
+        {services.map((s) => <li><a href={`/services/${s.slug}/`} class="chip">{s.name}</a></li>)}
+        <li><a href="/projects/" class="chip">Projects</a></li>
+        <li><a href="/contact/" class="chip">Contact</a></li>
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

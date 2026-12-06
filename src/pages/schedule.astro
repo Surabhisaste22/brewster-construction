@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import EstimateForm from '../components/EstimateForm.astro';
+import Icon from '../components/Icon.astro';
+import Todo from '../components/Todo.astro';
+import { business } from '../data/business';
+import { CAL_URL } from '../lib/config';
+
+const embedUrl = CAL_URL ? CAL_URL + (CAL_URL.includes('?') ? '&' : '?') + 'embed=true' : '';
+---
+<BaseLayout
+  title="Book a Free Consultation or Site Visit | Brewster"
+  description="Book a free 30-minute consultation or site visit with Brewster Construction, or call (336) 406-0013. Serving four NC counties."
+  crumbs={[{ name: 'Book a Consultation', href: '/schedule/' }]}
+  hasEstimate={!CAL_URL}
+>
+  <PageHero
+    eyebrow="Free consultation"
+    title="Book a Free Consultation or Site Visit"
+    lede="Pick a time that works for you. We will talk through your project and plan a visit to the property. No cost and no obligation."
+    ctas={false}
+  />
+  <section class="py-12 md:py-16">
+    <div class="container-x">
+      {CAL_URL ? (
+        <div class="card mx-auto max-w-4xl p-6 md:p-8" data-cal data-src={embedUrl}>
+          <div class="cal-placeholder flex flex-col items-center gap-4 py-10 text-center">
+            <span class="inline-flex h-14 w-14 items-center justify-center rounded-full bg-cream text-oak-dark"><Icon name="calendar" class="h-7 w-7" /></span>
+            <h2 class="text-2xl text-navy">Free Consultation / Site Visit (30 min)</h2>
+            <p class="max-w-md text-stone">The booking calendar loads when you are ready, so this page stays fast.</p>
+            <button type="button" class="btn-cta" data-cal-open>Show available times</button>
+            <p class="text-sm text-stone">Or <a href={CAL_URL} target="_blank" rel="noopener noreferrer" class="link" data-track="book_consult_open">open the booking page</a> in a new tab.</p>
+          </div>
+          <div class="cal-frame hidden"></div>
+        </div>
+      ) : (
+        <div class="mx-auto grid max-w-5xl gap-10 lg:grid-cols-2">
+          <div>
+            <h2 class="text-3xl text-navy">Call to schedule</h2>
+            <p class="mt-4 text-lg text-stone">Online booking is coming soon. For now, call or text and we will find a time that works.</p>
+            <a href={business.phoneHref} class="btn-cta mt-6 text-lg" data-track="click_call"><Icon name="phone" /> Call {business.phone}</a>
+            <p class="mt-4"><Todo id="cal-url" label="Set PUBLIC_CAL_URL (Cal.com booking link)" hideWhenAllowed /></p>
+          </div>
+          <EstimateForm variant="quick" heading="Or send your details" />
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { track } from '../scripts/analytics';
+  const box = document.querySelector<HTMLElement>('[data-cal]');
+  if (box) {
+    const load = () => {
+      if (box.dataset.loaded) return;
+      box.dataset.loaded = '1';
+      const frame = document.createElement('iframe');
+      frame.src = box.dataset.src!;
+      frame.title = 'Book a free consultation with Brewster Construction';
+      frame.loading = 'lazy';
+      frame.className = 'h-[760px] w-full rounded-lg border-0';
+      const holder = box.querySelector('.cal-frame')!;
+      holder.appendChild(frame);
+      holder.classList.remove('hidden');
+      box.querySelector('.cal-placeholder')!.classList.add('hidden');
+      track('book_consult_open', { method: 'embed' });
+    };
+    box.querySelector('[data-cal-open]')!.addEventListener('click', load);
+  }
+</script>

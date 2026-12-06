@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import { areas } from '../../data/areas';
+import { projects } from '../../data/projects';
+import { absUrl } from '../../lib/config';
+
+const counties = ['Surry', 'Stokes', 'Forsyth', 'Yadkin'];
+const projectCount = (town: string) => projects.filter((p) => p.town === town).length;
+---
+<BaseLayout
+  title="Service Areas in Surry, Stokes & Forsyth NC | Brewster"
+  description="Brewster Construction builds in Pinnacle, Mount Airy, Pilot Mountain, King, Winston-Salem, Elkin and more NC towns. Find yours. Free estimates."
+  crumbs={[{ name: 'Service Areas', href: '/service-areas/' }]}
+  jsonLd={[{
+    '@type': 'CollectionPage',
+    name: 'Brewster Construction service areas',
+    mainEntity: { '@type': 'ItemList', itemListElement: areas.map((a, i) => ({ '@type': 'ListItem', position: i + 1, name: `${a.name}, NC`, url: absUrl(`/service-areas/${a.slug}/`) })) },
+  }]}
+>
+  <PageHero
+    eyebrow="Service areas"
+    title="Where We Build: 12 Towns Across Four NC Counties"
+    lede="We are based in Pinnacle, in Stokes County, and build new homes, additions, renovations and decks across Surry, Stokes, Forsyth and Yadkin counties."
+    estimateHref="/contact/"
+  />
+
+  <section class="py-14 md:py-20">
+    <div class="container-x grid gap-12">
+      {counties.map((c) => {
+        const list = areas.filter((a) => a.county === c);
+        return (
+          <section aria-labelledby={`county-${c}`}>
+            <h2 id={`county-${c}`} class="text-3xl text-navy">{c} County</h2>
+            <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {list.map((a) => (
+                <li>
+                  <a href={`/service-areas/${a.slug}/`} class="card group flex h-full items-start justify-between gap-4 p-5 no-underline hover:shadow-lg">
+                    <span>
+                      <span class="font-display text-xl font-semibold text-navy">{a.name}, NC</span>
+                      {a.isHome && <span class="ml-2 rounded-full bg-amber px-2 py-0.5 align-middle text-xs font-semibold text-navy">Home base</span>}
+                      <span class="mt-1 block text-sm text-stone">{a.focusServices.length} core services{projectCount(a.name) ? ` · ${projectCount(a.name)} project${projectCount(a.name) > 1 ? 's' : ''} here` : ''}</span>
+                    </span>
+                    <Icon name="arrow" class="mt-1 h-5 w-5 text-oak-dark transition-transform group-hover:translate-x-1" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+      <p class="text-sm text-stone">Near one of these towns but not in it? <a href="/contact/" class="link">Ask us</a>. We likely build in your area too.</p>
+    </div>
+  </section>
+</BaseLayout>

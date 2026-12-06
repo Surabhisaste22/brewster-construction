@@ -1,0 +1,66 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import Todo from './Todo.astro';
+import { business } from '../data/business';
+import { services } from '../data/services';
+import { areas } from '../data/areas';
+const year = new Date().getFullYear();
+---
+<footer class="on-dark bg-navy-900 text-cream/85">
+  <div class="container-x grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-12 lg:py-16">
+    <div class="lg:col-span-4">
+      <a href="/" class="inline-block text-cream no-underline"><Logo /></a>
+      <p class="mt-4 max-w-xs text-sm">Residential general contractor building custom homes, additions, renovations and decks across Surry, Stokes, Forsyth and Yadkin counties.</p>
+      <address class="mt-5 space-y-2 text-sm not-italic">
+        <p class="font-semibold text-cream">{business.legalName}</p>
+        <p class="flex items-center gap-2"><Icon name="pin" class="h-4 w-4 text-amber" /> {business.locality}, {business.region} {business.postalCode}</p>
+        <p><a href={business.phoneHref} class="inline-flex min-h-11 items-center gap-2 font-semibold text-cream no-underline hover:text-amber" data-track="click_call"><Icon name="phone" class="h-4 w-4 text-amber" /> {business.phone}</a></p>
+        <p><a href={`mailto:${business.email}`} class="inline-flex min-h-11 items-center gap-2 break-all no-underline hover:text-amber"><Icon name="mail" class="h-4 w-4 shrink-0 text-amber" /> {business.email}</a></p>
+        <p class="flex items-start gap-2"><Icon name="clock" class="mt-0.5 h-4 w-4 text-amber" />
+          {business.hours ? <span>{business.hours.label}</span> : <Todo id="hours" label="Business hours" fallback="Call or text anytime to set up a visit" />}
+        </p>
+      </address>
+      <div class="mt-5 flex gap-2">
+        <a href={business.facebook} target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-cream/25 hover:border-amber hover:text-amber" aria-label="Brewster Construction on Facebook (opens in new tab)"><Icon name="facebook" /></a>
+        <a href={business.instagram} target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-cream/25 hover:border-amber hover:text-amber" aria-label="Brewster Construction on Instagram (opens in new tab)"><Icon name="instagram" /></a>
+      </div>
+    </div>
+
+    <nav class="lg:col-span-3" aria-label="Services">
+      <h2 class="font-sans text-sm font-semibold tracking-[0.18em] text-amber uppercase">Services</h2>
+      <ul class="mt-4 space-y-1 text-sm">
+        {services.map((s) => <li><a href={`/services/${s.slug}/`} class="inline-flex min-h-9 items-center no-underline hover:text-amber">{s.name}</a></li>)}
+        <li><a href="/projects/" class="inline-flex min-h-9 items-center no-underline hover:text-amber">Our Projects</a></li>
+        <li><a href="/process/" class="inline-flex min-h-9 items-center no-underline hover:text-amber">Our Process</a></li>
+        <li><a href="/schedule/" class="inline-flex min-h-9 items-center no-underline hover:text-amber">Book a Consultation</a></li>
+      </ul>
+    </nav>
+
+    <nav class="lg:col-span-3" aria-label="Service areas">
+      <h2 class="font-sans text-sm font-semibold tracking-[0.18em] text-amber uppercase">Service Areas</h2>
+      <ul class="mt-4 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
+        {areas.map((a) => <li><a href={`/service-areas/${a.slug}/`} class="inline-flex min-h-9 items-center no-underline hover:text-amber">{a.name}, NC</a></li>)}
+      </ul>
+    </nav>
+
+    <nav class="lg:col-span-2" aria-label="Company">
+      <h2 class="font-sans text-sm font-semibold tracking-[0.18em] text-amber uppercase">Company</h2>
+      <ul class="mt-4 space-y-1 text-sm">
+        <li><a href="/about/" class="inline-flex min-h-9 items-center no-underline hover:text-amber">About</a></li>
+        <li><a href="/reviews/" class="inline-flex min-h-9 items-center no-underline hover:text-amber">Reviews</a></li>
+        <li><a href="/faq/" class="inline-flex min-h-9 items-center no-underline hover:text-amber">FAQ</a></li>
+        <li><a href="/contact/" class="inline-flex min-h-9 items-center no-underline hover:text-amber">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="border-t border-cream/10">
+    <div class="container-x flex flex-col gap-3 py-6 text-xs text-cream/70 md:flex-row md:items-center md:justify-between">
+      <p>© {year} {business.legalName}. All rights reserved.</p>
+      <p>
+        {business.licenseNumber ? <span>NC General Contractor License #{business.licenseNumber}</span> : <Todo id="license-number" label="NC GC license number" hideWhenAllowed />}
+      </p>
+      <p class="flex gap-4"><a href="/privacy/" class="no-underline hover:text-amber">Privacy</a><a href="/terms/" class="no-underline hover:text-amber">Terms</a></p>
+    </div>
+  </div>
+</footer>

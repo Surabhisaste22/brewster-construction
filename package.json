@@ -1,0 +1,38 @@
+{
+  "name": "brewster-construction",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Website for Brewster Construction LLC, Pinnacle NC",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && tsx scripts/seo-audit.ts && tsx scripts/banned-phrases.ts",
+    "build:preview": "cross-env ALLOW_TODOS=true npm run build",
+    "preview": "astro preview",
+    "check": "astro check && tsx scripts/seo-audit.ts && tsx scripts/banned-phrases.ts && tsx scripts/schema-validate.ts",
+    "images:report": "tsx scripts/image-report.ts",
+    "schema:validate": "tsx scripts/schema-validate.ts",
+    "test": "playwright test",
+    "lighthouse": "node scripts/lighthouse.mjs",
+    "assets:static": "node scripts/make-static-assets.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.0",
+    "@fontsource-variable/fraunces": "^5.2.0",
+    "@fontsource-variable/inter": "^5.2.0",
+    "@tailwindcss/vite": "^4.1.0",
+    "astro": "^5.18.0",
+    "sharp": "^0.34.0",
+    "tailwindcss": "^4.1.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@playwright/test": "^1.55.0",
+    "cross-env": "^7.0.3",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0"
+  },
+  "overrides": {
+    "rollup": "npm:@rollup/wasm-node@^4.40.0"
+  }
+}

@@ -1,0 +1,23 @@
+---
+import Icon from './Icon.astro';
+import { business } from '../data/business';
+interface Props { heading?: string; text?: string }
+const {
+  heading = 'Ready to talk about your project?',
+  text = 'Tell us what you have in mind. We will walk the property, listen, and give you a clear estimate. Free, with no obligation.',
+} = Astro.props;
+---
+<section class="on-dark relative overflow-hidden bg-navy text-cream" aria-labelledby="cta-band-heading">
+  <div class="pointer-events-none absolute inset-0 opacity-[.07]" style="background-image:repeating-linear-gradient(90deg,#F7F2E9 0 1px,transparent 1px 64px),repeating-linear-gradient(0deg,#F7F2E9 0 1px,transparent 1px 64px)" aria-hidden="true"></div>
+  <div class="container-x relative grid gap-8 py-16 md:py-20 lg:grid-cols-12 lg:items-center">
+    <div class="lg:col-span-7">
+      <p class="eyebrow">Free estimate · No obligation</p>
+      <h2 id="cta-band-heading" class="mt-3 text-4xl text-cream md:text-5xl">{heading}</h2>
+      <p class="mt-4 max-w-xl text-lg text-cream/85">{text}</p>
+    </div>
+    <div class="flex flex-col gap-3 sm:flex-row lg:col-span-5 lg:justify-end">
+      <a href="/contact/" class="btn-cta px-6 text-lg" data-track="click_estimate_cta">Get a Free Estimate <Icon name="arrow" /></a>
+      <a href={business.phoneHref} class="btn-outline-light px-6 text-lg" data-track="click_call"><Icon name="phone" /> Call {business.phone}</a>
+    </div>
+  </div>
+</section>

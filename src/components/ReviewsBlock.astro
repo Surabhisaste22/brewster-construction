@@ -1,0 +1,27 @@
+---
+/** Renders genuine reviews only. With zero reviews it renders nothing (caller decides the fallback). */
+import Icon from './Icon.astro';
+import { reviews } from '../data/reviews';
+interface Props { limit?: number }
+const { limit = 6 } = Astro.props;
+const items = [...reviews].sort((a, b) => b.date.localeCompare(a.date)).slice(0, limit);
+const sourceLabel = { google: 'Google', facebook: 'Facebook', direct: 'Shared with us directly' };
+---
+{items.length > 0 && (
+  <ul class="grid snap-x snap-mandatory auto-cols-[85%] grid-flow-col gap-5 overflow-x-auto pb-4 sm:auto-cols-[45%] lg:grid-flow-row lg:grid-cols-3 lg:overflow-visible" aria-label="Client reviews">
+    {items.map((r) => (
+      <li class="snap-start">
+        <figure class="card flex h-full flex-col p-6">
+          <p class="flex gap-0.5 text-amber" aria-label={`${r.rating} out of 5 stars`}>
+            {Array.from({ length: r.rating }).map(() => <Icon name="star" class="h-5 w-5 fill-current" />)}
+          </p>
+          <blockquote class="mt-4 flex-1 text-charcoal">“{r.text}”</blockquote>
+          <figcaption class="mt-5 text-sm">
+            <span class="font-semibold text-navy">{r.name}</span> · {r.town} · {r.project}
+            <br /><span class="text-stone">{r.url ? <a href={r.url} class="link" target="_blank" rel="noopener noreferrer">{sourceLabel[r.source]}</a> : sourceLabel[r.source]}</span>
+          </figcaption>
+        </figure>
+      </li>
+    ))}
+  </ul>
+)}

@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import FAQList from '../components/FAQList.astro';
+import { faqs, faqsByTopic, topicLabels, type FaqTopic } from '../data/faqs';
+import { faqSchema } from '../lib/schema';
+const topics = Object.keys(topicLabels) as FaqTopic[];
+---
+<BaseLayout
+  title="FAQ: Building, Remodeling & Costs in NC | Brewster"
+  description="Answers on custom home costs, timelines, permits, NC licensing, 2×6 walls, garage conversions and Trex decks. Call Brewster for a free estimate."
+  crumbs={[{ name: 'FAQ', href: '/faq/' }]}
+  jsonLd={[faqSchema(faqs)]}
+>
+  <PageHero
+    eyebrow="FAQ"
+    title="Frequently Asked Questions About Building & Remodeling"
+    lede="Straight answers to what homeowners ask us most. If your question is not here, call us. We are happy to talk it through."
+    estimateHref="/contact/"
+  />
+  <div class="container-x grid gap-10 py-14 md:py-20 lg:grid-cols-12">
+    <nav class="lg:col-span-3" aria-label="FAQ topics">
+      <ul class="flex flex-wrap gap-2 lg:sticky lg:top-28 lg:flex-col lg:gap-1">
+        {topics.map((t) => <li><a href={`#${t}`} class="chip lg:w-full lg:justify-start lg:rounded-md lg:border-transparent lg:bg-transparent">{topicLabels[t]}</a></li>)}
+      </ul>
+    </nav>
+    <div class="grid gap-12 lg:col-span-9">
+      {topics.map((t) => (
+        <section id={t} class="scroll-mt-28" aria-labelledby={`h-${t}`}>
+          <h2 id={`h-${t}`} class="text-3xl text-navy">{topicLabels[t]}</h2>
+          <div class="mt-5"><FAQList items={faqsByTopic(t)} /></div>
+        </section>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

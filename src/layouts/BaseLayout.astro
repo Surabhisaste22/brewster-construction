@@ -1,0 +1,67 @@
+---
+import '../styles/global.css';
+import interUrl from '../assets/fonts/inter-latin-wght.woff2?url';
+import frauncesUrl from '../assets/fonts/fraunces-latin-opsz.woff2?url';
+import SEO from '../components/SEO.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import StickyCTA from '../components/StickyCTA.astro';
+import CTABand from '../components/CTABand.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { GA_ID } from '../lib/config';
+import { breadcrumbSchema, type Crumb } from '../lib/schema';
+
+interface Props {
+  title: string;
+  description: string;
+  path?: string;
+  noindex?: boolean;
+  ogImageKey?: string;
+  ogType?: string;
+  jsonLd?: (Record<string, unknown> | null | undefined)[];
+  /** Breadcrumb trail without Home; omit on the home page */
+  crumbs?: Crumb[];
+  /** CTA band settings; false to hide (e.g. contact page has its own) */
+  cta?: { heading?: string; text?: string } | false;
+  /** Whether the page has an #estimate form (sticky bar links to it) */
+  hasEstimate?: boolean;
+  /** Transparent header over a dark hero */
+  overlayHeader?: boolean;
+}
+
+const { title, description, path, noindex, ogImageKey, ogType, jsonLd = [], crumbs, cta = {}, hasEstimate = false, overlayHeader = false } = Astro.props;
+const trail: Crumb[] | undefined = crumbs ? [{ name: 'Home', href: '/' }, ...crumbs] : undefined;
+const allLd = trail ? [...jsonLd, breadcrumbSchema(trail)] : jsonLd;
+---
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="preload" href={frauncesUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin />
+    <slot name="head" />
+    <SEO {title} {description} {path} {noindex} {ogImageKey} {ogType} jsonLd={allLd} />
+    <meta name="theme-color" content="#14263A" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+  </head>
+  <body class="flex min-h-screen flex-col" data-ga={GA_ID || undefined} data-has-estimate={hasEstimate ? 'true' : undefined}>
+    <a href="#main" class="sr-only z-[100] rounded-md bg-amber px-4 py-3 font-semibold text-navy focus:not-sr-only focus:fixed focus:top-3 focus:left-3">Skip to main content</a>
+    <Header overlay={overlayHeader} />
+    <main id="main" class="flex-1" tabindex="-1">
+      {trail && <Breadcrumbs crumbs={trail} />}
+      <slot />
+    </main>
+    {cta !== false && <CTABand heading={cta.heading} text={cta.text} />}
+    <Footer />
+    <StickyCTA hasEstimate={hasEstimate} />
+    <script>
+      import '../scripts/site.ts';
+    </script>
+  </body>
+</html>

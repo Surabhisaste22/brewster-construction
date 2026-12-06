@@ -1,0 +1,73 @@
+---
+/** Project gallery with an accessible <dialog> lightbox. Without JS, thumbnails link to the full image. */
+import { getImage } from 'astro:assets';
+import SmartImage from './SmartImage.astro';
+import Icon from './Icon.astro';
+import type { GalleryItem } from '../lib/images';
+interface Props { items: GalleryItem[]; caption: string }
+const { items, caption } = Astro.props;
+const full = await Promise.all(
+  items.map(async (it) => (it.image ? (await getImage({ src: it.image, width: Math.min(2000, it.image.width), format: 'webp' })).src : null)),
+);
+const realCount = full.filter(Boolean).length;
+---
+<div class="grid gap-4 sm:grid-cols-2" data-gallery>
+  {items.map((it, i) => (
+    <figure class:list={[i === 0 && items.length % 2 === 1 && 'sm:col-span-2']}>
+      {full[i] ? (
+        <a href={full[i]} class="block overflow-hidden rounded-xl" data-lightbox={i} data-alt={it.alt} aria-label={`Open larger photo: ${it.alt}`}>
+          <SmartImage src={it.key} alt={it.alt} ratio={i === 0 && items.length % 2 === 1 ? '16 / 9' : '4 / 3'} role="gallery" />
+        </a>
+      ) : (
+        <SmartImage src={it.key} alt={it.alt} ratio={i === 0 && items.length % 2 === 1 ? '16 / 9' : '4 / 3'} role="gallery" caption={caption} class="rounded-xl" />
+      )}
+    </figure>
+  ))}
+</div>
+{realCount > 0 && (
+  <dialog class="lightbox m-auto max-h-[100dvh] max-w-[100vw] bg-transparent p-0 backdrop:bg-navy-900/90" aria-label="Photo viewer">
+    <div class="relative flex h-[100dvh] w-[100vw] items-center justify-center p-4">
+      <img class="lb-img max-h-[85dvh] max-w-full rounded-lg object-contain" alt="" />
+      <button type="button" class="lb-close absolute top-4 right-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-white text-navy" aria-label="Close photo viewer"><Icon name="close" class="h-6 w-6" /></button>
+      <button type="button" class="lb-prev absolute top-1/2 left-3 inline-flex h-12 w-12 -translate-y-1/2 rotate-180 items-center justify-center rounded-full bg-white text-navy" aria-label="Previous photo"><Icon name="arrow" class="h-6 w-6" /></button>
+      <button type="button" class="lb-next absolute top-1/2 right-3 inline-flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white text-navy" aria-label="Next photo"><Icon name="arrow" class="h-6 w-6" /></button>
+      <p class="lb-cap absolute bottom-4 left-1/2 w-[90%] -translate-x-1/2 text-center text-sm text-cream"></p>
+    </div>
+  </dialog>
+)}
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-lightbox]')];
+  const dlg = document.querySelector<HTMLDialogElement>('dialog.lightbox');
+  if (links.length && dlg) {
+    const img = dlg.querySelector<HTMLImageElement>('.lb-img')!;
+    const cap = dlg.querySelector<HTMLElement>('.lb-cap')!;
+    let idx = 0;
+    let opener: HTMLElement | null = null;
+    const show = (i: number) => {
+      idx = (i + links.length) % links.length;
+      img.src = links[idx].href;
+      img.alt = links[idx].dataset.alt || '';
+      cap.textContent = `${idx + 1} / ${links.length} · ${img.alt}`;
+    };
+    links.forEach((a, i) =>
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        opener = a;
+        show(i);
+        dlg.showModal();
+      }),
+    );
+    dlg.querySelector('.lb-close')!.addEventListener('click', () => dlg.close());
+    dlg.querySelector('.lb-prev')!.addEventListener('click', () => show(idx - 1));
+    dlg.querySelector('.lb-next')!.addEventListener('click', () => show(idx + 1));
+    dlg.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(idx - 1);
+      if (e.key === 'ArrowRight') show(idx + 1);
+    });
+    dlg.addEventListener('click', (e) => {
+      if (e.target === dlg || (e.target as HTMLElement).classList.contains('relative')) dlg.close();
+    });
+    dlg.addEventListener('close', () => opener?.focus());
+    if (links.length < 2) dlg.querySelectorAll<HTMLElement>('.lb-prev, .lb-next').forEach((b) => (b.hidden = true));
+  }
+</script>
